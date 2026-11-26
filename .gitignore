@@ -35,3 +35,6 @@ htmlcov/
 .DS_Store
 Thumbs.db
 .venv/
+
+# Original photos (publish only resized/redacted copies in docs/images)
+*.heic

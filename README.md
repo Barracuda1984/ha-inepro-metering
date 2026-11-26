@@ -39,6 +39,8 @@ The meter talks Modbus RTU over RS-485. Home Assistant reaches it through a gate
 PRO380-Mod ──RS-485 (A/B)── gateway (e.g. Protoss PE11) ──LAN── Home Assistant
 ```
 
+![PRO380-Mod with a Protoss PE11 gateway on the DIN rail](docs/images/pro380-pe11.jpg)
+
 Tested gateway: **Protoss PE11** in transparent mode. USR-TCP232, Waveshare RS485-to-ETH and Elfin EW11 work the same way.
 
 **Gateway settings:**

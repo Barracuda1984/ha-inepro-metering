@@ -30,7 +30,11 @@ Sister project with the same conventions: `~/src/brinkflaircomponent` (ha-brink-
 | 0x6000–0x6047 | energy kWh/kvarh: total/forward(import)/reverse(export) × total/T1/T2/L1–L3 | float32 |
 | 0x6048 | active tariff (1 = T1, 2 = T2) | uint16 |
 
-Two poll requests: 0x5000 ×50, 0x6000 ×73. **Still to verify on the real meter:** units (kW vs W), tariff values and the format of the serial number.
+Two poll requests: 0x5000 ×50, 0x6000 ×73.
+
+These 16 registers match CiniBN/HA-Inepro-PRO380-Mod (a YAML config used on a real meter over serial RTU) in address, float32 ABCD type and unit: 0x5002–0x5012, 0x501A, 0x5022, 0x502A, 0x600C, 0x6018, 0x6024, 0x6030, 0x603C. Their units confirm the meter sends kW, kvar, kVA, kWh and kvarh.
+
+**Still to verify on the real meter:** the T1/T2 counters (0x6002/4, 0x600E/10, 0x601A/1C), the per-phase power and energy values, the tariff register 0x6048 (1 = T1, 2 = T2?) and the format of the serial number (0x4000).
 
 ## Strings
 

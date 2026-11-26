@@ -19,7 +19,7 @@ Read your **inepro Metering** Modbus energy meter in Home Assistant, either thro
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Barracuda1984&repository=ha-inepro-metering&category=integration)
 
 > [!NOTE]
-> Early version (0.x), not yet tested on a real meter. Please compare the values with the meter display and [report](https://github.com/Barracuda1984/ha-inepro-metering/issues/new?template=meter_report.yml) or [create an issue](https://github.com/Barracuda1984/ha-inepro-metering/issues) for discrepancies.
+> Early version (0.x), not yet tested on a real meter. Please compare the values with the meter display and [report](https://github.com/Barracuda1984/ha-inepro-metering/issues/new?template=meter_report.yml) any differences.
 
 ## Compatibility
 
@@ -29,7 +29,7 @@ Read your **inepro Metering** Modbus energy meter in Home Assistant, either thro
 | PRO380-S-Mod / PRO380-CT-Mod | ❓ Untested (same register map expected) | — |
 | PRO1-Mod, PRO2-Mod, PRO75-Mod | 🔜 Planned: need register map and a tester | — |
 
-**Have a different inepro meter?** Please file a [meter report](https://github.com/Barracuda1984/ha-inepro-metering/issues/new?template=meter_report.yml) with the diagnostics file. Models can be added quickly if they share the register layout.
+**Have a different inepro meter?** Please file a [meter report](https://github.com/Barracuda1984/ha-inepro-metering/issues/new?template=meter_report.yml) with the diagnostics file. Models can be added from the Modbus chapter of their manual.
 
 ## Hardware
 
@@ -69,7 +69,7 @@ PRO380-Mod ──RS-485 (A/B)── USB adapter (FTDI, CH340, Waveshare…) ─�
 
 ### HACS (recommended)
 
-Click the button above, or in HACS go to ⋮ → **Custom repositories**, add `https://github.com/Barracuda1984/ha-inepro-metering` with category **Integration**, then install **inepro Metering** from HACS.
+Click the button above, or in HACS go to ⋮ → **Custom repositories**, add `https://github.com/Barracuda1984/ha-inepro-metering` with category **Integration**, then install **inepro Metering** and restart Home Assistant.
 
 ### Manual
 
@@ -158,7 +158,8 @@ pytest --cov
 
 ## Credits
 
-- Register map: inepro Metering *PRO380 user manual* (Modbus chapter), verified with an earlier standalone script ([pro380-modbus-meter-mqtt-influx](https://github.com/Barracuda1984/pro380-modbus-meter-mqtt-influx))
+- Register map: inepro Metering *PRO380 user manual* (Modbus chapter), verified with an earlier standalone script ([pro380-modbus-meter-mqtt-influx](https://github.com/Barracuda1984/pro380-modbus-meter-mqtt-influx)).
+- Cross-checked against the YAML Modbus configuration [CiniBN/HA-Inepro-PRO380-Mod](https://github.com/CiniBN/HA-Inepro-PRO380-Mod), which a user runs on a real meter over a serial port. All 16 of its registers match this integration's addresses, data types and units.
 - Not affiliated with or endorsed by inepro Metering B.V.
 
 ## License

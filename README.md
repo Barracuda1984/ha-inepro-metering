@@ -1,0 +1,144 @@
+# inepro Metering — Home Assistant Custom Integration
+
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![GitHub Release](https://img.shields.io/github/v/release/Barracuda1984/ha-inepro-metering)](https://github.com/Barracuda1984/ha-inepro-metering/releases)
+[![Validate](https://github.com/Barracuda1984/ha-inepro-metering/actions/workflows/validate.yml/badge.svg)](https://github.com/Barracuda1984/ha-inepro-metering/actions/workflows/validate.yml)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.9%2B-41BDF5.svg)](https://www.home-assistant.io/)
+[![License](https://img.shields.io/github/license/Barracuda1984/ha-inepro-metering)](LICENSE)
+
+Read your **inepro Metering** Modbus energy meter in Home Assistant through an **RS-485 to Ethernet/Wi-Fi gateway**. No ESP board, YAML or Node-RED needed.
+
+- ⚡ Voltage, current, active / reactive / apparent power and power factor, both total and per phase
+- 📈 Energy counters ready for the **Energy dashboard**: total, import and export, each split by **tariff T1/T2** and by phase
+- 🕑 Active tariff sensor (T1/T2), driven by the meter's tariff input, e.g. from an HDO/ripple-control relay
+- 🔌 **Modbus RTU over TCP** (transparent gateways) or **Modbus TCP**
+- 🧙 UI setup and reconfiguration; the meter is identified by its serial number
+- 🌍 English and Czech
+- 🩺 Downloadable diagnostics for bug and compatibility reports
+
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Barracuda1984&repository=ha-inepro-metering&category=integration)
+
+> [!NOTE]
+> Early version (0.x), not yet tested on a real meter. Please compare the values with the meter display and [report](https://github.com/Barracuda1984/ha-inepro-metering/issues/new?template=meter_report.yml) any differences.
+
+## Compatibility
+
+| Meter | Status | Reported by |
+|-------|--------|-------------|
+| PRO380-Mod | 🚧 In testing | [@Barracuda1984](https://github.com/Barracuda1984) |
+| PRO380-S-Mod / PRO380-CT-Mod | ❓ Untested (same register map expected) | — |
+| PRO1-Mod, PRO2-Mod, PRO75-Mod | 🔜 Planned: need register map and a tester | — |
+
+**Have a different inepro meter?** Please file a [meter report](https://github.com/Barracuda1984/ha-inepro-metering/issues/new?template=meter_report.yml) with the diagnostics file. Models can be added from the Modbus chapter of their manual.
+
+## Hardware
+
+The meter talks Modbus RTU over RS-485. Home Assistant reaches it through a gateway that converts RS-485 to TCP:
+
+```
+PRO380-Mod ──RS-485 (A/B)── gateway (e.g. Protoss PE11) ──LAN── Home Assistant
+```
+
+Tested gateway: **Protoss PE11** in transparent mode. USR-TCP232, Waveshare RS485-to-ETH and Elfin EW11 work the same way.
+
+**Gateway settings:**
+- **Serial port:** must match the meter. The PRO380-Mod factory default is **9600 baud, 8E1** (even parity). Check the meter's display menu.
+- **Mode:** TCP server, usually port **502**.
+- **Protocol:** transparent / "None" means **Modbus RTU over TCP** in this integration. If the gateway is set to "Modbus TCP to RTU" conversion, choose **Modbus TCP**.
+- **Bus sharing:** only one Modbus master may poll the meter at a time. Stop any old scripts or Node-RED flows reading the same meter.
+
+## Installation
+
+### HACS (recommended)
+
+Click the button above, or in HACS go to ⋮ → **Custom repositories**, add `https://github.com/Barracuda1984/ha-inepro-metering` with category **Integration**, then install **inepro Metering** and restart Home Assistant.
+
+### Manual
+
+Copy `custom_components/inepro_metering` into your `config/custom_components/` folder and restart Home Assistant.
+
+## Configuration
+
+**Settings → Devices & services → Add integration → inepro Metering**
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| Meter model | PRO380-Mod | |
+| Host | — | IP address or host name of the gateway |
+| Port | 502 | TCP port of the gateway |
+| Modbus address | 1 | Modbus ID of the meter (meter display) |
+| Protocol | Modbus RTU over TCP | Use Modbus TCP when the gateway converts protocols |
+
+The integration reads the meter's serial number during setup. Adding the same meter twice is rejected. To change the address or protocol later, use **⋮ → Reconfigure** on the integration.
+
+The integration polls the meter every 10 seconds, using two Modbus requests per poll.
+
+## Entities
+
+Entity IDs are derived from the device name, e.g. `sensor.pro380_mod_<serial>_power`.
+
+### Enabled by default
+
+| Entity | Unit | Register |
+|--------|------|----------|
+| Voltage L1 / L2 / L3 | V | 0x5002–0x5006 |
+| Frequency | Hz | 0x5008 |
+| Current, Current L1 / L2 / L3 | A | 0x500A–0x5010 |
+| Power, Power L1 / L2 / L3 | W (meter: kW) | 0x5012–0x5018 |
+| Power factor | — | 0x502A |
+| Total energy, T1, T2 | kWh | 0x6000–0x6004 |
+| Energy import, T1, T2 | kWh | 0x600C–0x6010 |
+| Energy export, T1, T2 | kWh | 0x6018–0x601C |
+| Tariff | T1 / T2 | 0x6048 |
+
+### Disabled by default (enable on the entity page)
+
+- **Voltage:** the average of the three phases.
+- **Reactive and apparent power:** total and per phase.
+- **Power factor:** per phase.
+- **Energy counters:** per phase, for total, import and export.
+- **Reactive energy:** total, import and export, each with T1/T2 and per phase.
+- **Meter settings:** Modbus address and baud rate.
+
+### Energy dashboard
+
+Under **Grid consumption**, add **Energy import T1** and **Energy import T2**. Each tariff can then have its own price. Add **Energy export** under **Return to grid** if you have production behind the meter.
+
+## Diagnostics
+
+Device page → ⋮ → **Download diagnostics**. The download contains the meter info block and the last polled values. The host and serial number are redacted.
+
+Debug logging:
+
+```yaml
+logger:
+  default: warning
+  logs:
+    custom_components.inepro_metering: debug
+    pymodbus: debug
+```
+
+## Known limitations
+
+- The integration is read-only. Meter settings (Modbus ID, baud rate, S0 output, CT ratio) cannot be changed from HA.
+- Only Modbus over TCP is supported. A meter wired directly to a USB/RS-485 adapter on the HA host is not supported yet.
+- The poll interval is fixed at 10 s.
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements_test.txt "pymodbus>=3.10.0,<4"
+pytest --cov
+```
+
+## Credits
+
+- Register map: inepro Metering *PRO380 user manual* (Modbus chapter), verified with an earlier standalone script ([pro380-modbus-meter-mqtt-influx](https://github.com/Barracuda1984/pro380-modbus-meter-mqtt-influx)).
+- Not affiliated with or endorsed by inepro Metering B.V.
+
+## License
+
+[GNU GPL v3](LICENSE)

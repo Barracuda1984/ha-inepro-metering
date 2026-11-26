@@ -1,0 +1,71 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please fill in as much as you can — Modbus problems are hard to debug without details.
+        For general questions use [Discussions](https://github.com/Barracuda1984/ha-inepro-metering/discussions) instead.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What did you expect and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Integration version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      description: Settings → About
+      placeholder: "2026.11.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: model
+    attributes:
+      label: Meter model
+      options:
+        - PRO380-Mod
+        - Other (specify below)
+    validations:
+      required: true
+  - type: input
+    id: gateway
+    attributes:
+      label: Modbus gateway
+      description: Brand/model of the RS-485 to Ethernet/Wi-Fi gateway and its mode
+      placeholder: "Protoss PE11, transparent mode (RTU over TCP)"
+  - type: input
+    id: settings
+    attributes:
+      label: Modbus settings
+      description: Meter Modbus ID, baud rate and parity (meter display) and the protocol chosen in HA
+      placeholder: "ID 1, 9600 8E1, RTU over TCP"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Debug logs
+      description: |
+        Enable debug logging in `configuration.yaml`, restart HA, reproduce the problem and paste the relevant lines:
+        ```yaml
+        logger:
+          default: warning
+          logs:
+            custom_components.inepro_metering: debug
+            pymodbus: debug
+        ```
+      render: text
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Screenshots, the diagnostics file (device page → ⋮ → Download diagnostics), anything else that might help.

@@ -1,0 +1,59 @@
+name: Meter report
+description: Report whether the integration works with your meter — helps build the compatibility table and add new models
+title: "[Meter report] "
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The integration is developed and tested on a **PRO380-Mod** only. Reports from other inepro meters (PRO1-Mod, PRO2-Mod, PRO75-Mod, …) are very welcome — attach the diagnostics file or the Modbus chapter of your meter's manual so the model can be added.
+  - type: input
+    id: model
+    attributes:
+      label: Meter model
+      description: As printed on the meter (e.g. "PRO380-Mod", "PRO380-S-Mod", "PRO1-Mod")
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+      description: From the HA device page or the meter display
+  - type: input
+    id: version
+    attributes:
+      label: Integration version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: gateway
+    attributes:
+      label: Modbus gateway and mode
+      placeholder: "Protoss PE11, RTU over TCP"
+  - type: dropdown
+    id: overall
+    attributes:
+      label: Overall result
+      options:
+        - Works fully
+        - Works partially
+        - Does not work
+    validations:
+      required: true
+  - type: checkboxes
+    id: features
+    attributes:
+      label: What works?
+      description: Tick everything you verified against the meter display
+      options:
+        - label: Voltage, current, frequency
+        - label: Active power (total and per phase)
+        - label: Energy counters (total, T1, T2)
+        - label: Import / export energy
+        - label: Active tariff
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Values that are wrong, unknown or scaled differently. Please attach the diagnostics file (device page → ⋮ → Download diagnostics).

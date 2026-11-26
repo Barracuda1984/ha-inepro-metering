@@ -1,0 +1,262 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to an inepro meter",
+        "data": {
+          "model": "Meter model",
+          "host": "Host",
+          "port": "Port",
+          "slave_id": "Modbus address",
+          "framer": "Protocol"
+        },
+        "data_description": {
+          "model": "Only PRO380-Mod is supported for now.",
+          "host": "IP address or host name of the Modbus gateway (e.g. Protoss PE11, USR, Waveshare).",
+          "port": "TCP port of the gateway (usually 502).",
+          "slave_id": "Modbus ID of the meter (factory default 1). Shown on the meter display.",
+          "framer": "Modbus RTU over TCP for transparent gateways (raw RTU frames, most common); Modbus TCP when the gateway converts to Modbus TCP."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure inepro meter",
+        "data": {
+          "model": "Meter model",
+          "host": "Host",
+          "port": "Port",
+          "slave_id": "Modbus address",
+          "framer": "Protocol"
+        },
+        "data_description": {
+          "model": "Only PRO380-Mod is supported for now.",
+          "host": "IP address or host name of the Modbus gateway (e.g. Protoss PE11, USR, Waveshare).",
+          "port": "TCP port of the gateway (usually 502).",
+          "slave_id": "Modbus ID of the meter (factory default 1). Shown on the meter display.",
+          "framer": "Modbus RTU over TCP for transparent gateways (raw RTU frames, most common); Modbus TCP when the gateway converts to Modbus TCP."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot read the meter — check host, port, protocol and Modbus address",
+      "unknown": "Unexpected error — check the Home Assistant logs"
+    },
+    "abort": {
+      "already_configured": "This meter is already configured",
+      "reconfigure_successful": "Reconfiguration successful",
+      "wrong_meter": "A different meter answered at this address (serial number changed)"
+    }
+  },
+  "selector": {
+    "model": {
+      "options": {
+        "pro380": "PRO380-Mod"
+      }
+    },
+    "framer": {
+      "options": {
+        "rtu_over_tcp": "Modbus RTU over TCP (transparent gateway)",
+        "tcp": "Modbus TCP"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_power": {
+        "name": "Power"
+      },
+      "active_power_l1": {
+        "name": "Power L1"
+      },
+      "active_power_l2": {
+        "name": "Power L2"
+      },
+      "active_power_l3": {
+        "name": "Power L3"
+      },
+      "apparent_power": {
+        "name": "Apparent power"
+      },
+      "apparent_power_l1": {
+        "name": "Apparent power L1"
+      },
+      "apparent_power_l2": {
+        "name": "Apparent power L2"
+      },
+      "apparent_power_l3": {
+        "name": "Apparent power L3"
+      },
+      "baud_rate": {
+        "name": "Baud rate"
+      },
+      "current": {
+        "name": "Current"
+      },
+      "current_l1": {
+        "name": "Current L1"
+      },
+      "current_l2": {
+        "name": "Current L2"
+      },
+      "current_l3": {
+        "name": "Current L3"
+      },
+      "export_active_energy": {
+        "name": "Energy export"
+      },
+      "export_active_energy_l1": {
+        "name": "Energy export L1"
+      },
+      "export_active_energy_l2": {
+        "name": "Energy export L2"
+      },
+      "export_active_energy_l3": {
+        "name": "Energy export L3"
+      },
+      "export_active_energy_t1": {
+        "name": "Energy export T1"
+      },
+      "export_active_energy_t2": {
+        "name": "Energy export T2"
+      },
+      "export_reactive_energy": {
+        "name": "Reactive energy export"
+      },
+      "export_reactive_energy_l1": {
+        "name": "Reactive energy export L1"
+      },
+      "export_reactive_energy_l2": {
+        "name": "Reactive energy export L2"
+      },
+      "export_reactive_energy_l3": {
+        "name": "Reactive energy export L3"
+      },
+      "export_reactive_energy_t1": {
+        "name": "Reactive energy export T1"
+      },
+      "export_reactive_energy_t2": {
+        "name": "Reactive energy export T2"
+      },
+      "frequency": {
+        "name": "Frequency"
+      },
+      "import_active_energy": {
+        "name": "Energy import"
+      },
+      "import_active_energy_l1": {
+        "name": "Energy import L1"
+      },
+      "import_active_energy_l2": {
+        "name": "Energy import L2"
+      },
+      "import_active_energy_l3": {
+        "name": "Energy import L3"
+      },
+      "import_active_energy_t1": {
+        "name": "Energy import T1"
+      },
+      "import_active_energy_t2": {
+        "name": "Energy import T2"
+      },
+      "import_reactive_energy": {
+        "name": "Reactive energy import"
+      },
+      "import_reactive_energy_l1": {
+        "name": "Reactive energy import L1"
+      },
+      "import_reactive_energy_l2": {
+        "name": "Reactive energy import L2"
+      },
+      "import_reactive_energy_l3": {
+        "name": "Reactive energy import L3"
+      },
+      "import_reactive_energy_t1": {
+        "name": "Reactive energy import T1"
+      },
+      "import_reactive_energy_t2": {
+        "name": "Reactive energy import T2"
+      },
+      "modbus_id": {
+        "name": "Modbus address"
+      },
+      "power_factor": {
+        "name": "Power factor"
+      },
+      "power_factor_l1": {
+        "name": "Power factor L1"
+      },
+      "power_factor_l2": {
+        "name": "Power factor L2"
+      },
+      "power_factor_l3": {
+        "name": "Power factor L3"
+      },
+      "reactive_power": {
+        "name": "Reactive power"
+      },
+      "reactive_power_l1": {
+        "name": "Reactive power L1"
+      },
+      "reactive_power_l2": {
+        "name": "Reactive power L2"
+      },
+      "reactive_power_l3": {
+        "name": "Reactive power L3"
+      },
+      "tariff": {
+        "name": "Tariff",
+        "state": {
+          "t1": "T1 (high)",
+          "t2": "T2 (low)"
+        }
+      },
+      "total_active_energy": {
+        "name": "Total energy"
+      },
+      "total_active_energy_l1": {
+        "name": "Total energy L1"
+      },
+      "total_active_energy_l2": {
+        "name": "Total energy L2"
+      },
+      "total_active_energy_l3": {
+        "name": "Total energy L3"
+      },
+      "total_active_energy_t1": {
+        "name": "Total energy T1"
+      },
+      "total_active_energy_t2": {
+        "name": "Total energy T2"
+      },
+      "total_reactive_energy": {
+        "name": "Total reactive energy"
+      },
+      "total_reactive_energy_l1": {
+        "name": "Total reactive energy L1"
+      },
+      "total_reactive_energy_l2": {
+        "name": "Total reactive energy L2"
+      },
+      "total_reactive_energy_l3": {
+        "name": "Total reactive energy L3"
+      },
+      "total_reactive_energy_t1": {
+        "name": "Total reactive energy T1"
+      },
+      "total_reactive_energy_t2": {
+        "name": "Total reactive energy T2"
+      },
+      "voltage": {
+        "name": "Voltage"
+      },
+      "voltage_l1": {
+        "name": "Voltage L1"
+      },
+      "voltage_l2": {
+        "name": "Voltage L2"
+      },
+      "voltage_l3": {
+        "name": "Voltage L3"
+      }
+    }
+  }
+}

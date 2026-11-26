@@ -1,0 +1,262 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Připojit elektroměr inepro",
+        "data": {
+          "model": "Model elektroměru",
+          "host": "Adresa",
+          "port": "Port",
+          "slave_id": "Modbus adresa",
+          "framer": "Protokol"
+        },
+        "data_description": {
+          "model": "Zatím je podporován jen PRO380-Mod.",
+          "host": "IP adresa nebo název Modbus brány (např. Protoss PE11, USR, Waveshare).",
+          "port": "TCP port brány (obvykle 502).",
+          "slave_id": "Modbus ID elektroměru (z výroby 1). Zobrazí se na displeji elektroměru.",
+          "framer": "Modbus RTU over TCP pro transparentní brány (surové RTU rámce, nejčastější); Modbus TCP, pokud brána převádí na Modbus TCP."
+        }
+      },
+      "reconfigure": {
+        "title": "Změnit nastavení elektroměru inepro",
+        "data": {
+          "model": "Model elektroměru",
+          "host": "Adresa",
+          "port": "Port",
+          "slave_id": "Modbus adresa",
+          "framer": "Protokol"
+        },
+        "data_description": {
+          "model": "Zatím je podporován jen PRO380-Mod.",
+          "host": "IP adresa nebo název Modbus brány (např. Protoss PE11, USR, Waveshare).",
+          "port": "TCP port brány (obvykle 502).",
+          "slave_id": "Modbus ID elektroměru (z výroby 1). Zobrazí se na displeji elektroměru.",
+          "framer": "Modbus RTU over TCP pro transparentní brány (surové RTU rámce, nejčastější); Modbus TCP, pokud brána převádí na Modbus TCP."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Elektroměr nelze přečíst — zkontrolujte adresu, port, protokol a Modbus adresu",
+      "unknown": "Neočekávaná chyba — podívejte se do logu Home Assistantu"
+    },
+    "abort": {
+      "already_configured": "Tento elektroměr už je nastaven",
+      "reconfigure_successful": "Nastavení bylo změněno",
+      "wrong_meter": "Na této adrese odpověděl jiný elektroměr (změnilo se sériové číslo)"
+    }
+  },
+  "selector": {
+    "model": {
+      "options": {
+        "pro380": "PRO380-Mod"
+      }
+    },
+    "framer": {
+      "options": {
+        "rtu_over_tcp": "Modbus RTU over TCP (transparentní brána)",
+        "tcp": "Modbus TCP"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_power": {
+        "name": "Výkon"
+      },
+      "active_power_l1": {
+        "name": "Výkon L1"
+      },
+      "active_power_l2": {
+        "name": "Výkon L2"
+      },
+      "active_power_l3": {
+        "name": "Výkon L3"
+      },
+      "apparent_power": {
+        "name": "Zdánlivý výkon"
+      },
+      "apparent_power_l1": {
+        "name": "Zdánlivý výkon L1"
+      },
+      "apparent_power_l2": {
+        "name": "Zdánlivý výkon L2"
+      },
+      "apparent_power_l3": {
+        "name": "Zdánlivý výkon L3"
+      },
+      "baud_rate": {
+        "name": "Přenosová rychlost"
+      },
+      "current": {
+        "name": "Proud"
+      },
+      "current_l1": {
+        "name": "Proud L1"
+      },
+      "current_l2": {
+        "name": "Proud L2"
+      },
+      "current_l3": {
+        "name": "Proud L3"
+      },
+      "export_active_energy": {
+        "name": "Energie dodávka"
+      },
+      "export_active_energy_l1": {
+        "name": "Energie dodávka L1"
+      },
+      "export_active_energy_l2": {
+        "name": "Energie dodávka L2"
+      },
+      "export_active_energy_l3": {
+        "name": "Energie dodávka L3"
+      },
+      "export_active_energy_t1": {
+        "name": "Energie dodávka T1"
+      },
+      "export_active_energy_t2": {
+        "name": "Energie dodávka T2"
+      },
+      "export_reactive_energy": {
+        "name": "Jalová energie dodávka"
+      },
+      "export_reactive_energy_l1": {
+        "name": "Jalová energie dodávka L1"
+      },
+      "export_reactive_energy_l2": {
+        "name": "Jalová energie dodávka L2"
+      },
+      "export_reactive_energy_l3": {
+        "name": "Jalová energie dodávka L3"
+      },
+      "export_reactive_energy_t1": {
+        "name": "Jalová energie dodávka T1"
+      },
+      "export_reactive_energy_t2": {
+        "name": "Jalová energie dodávka T2"
+      },
+      "frequency": {
+        "name": "Frekvence"
+      },
+      "import_active_energy": {
+        "name": "Energie odběr"
+      },
+      "import_active_energy_l1": {
+        "name": "Energie odběr L1"
+      },
+      "import_active_energy_l2": {
+        "name": "Energie odběr L2"
+      },
+      "import_active_energy_l3": {
+        "name": "Energie odběr L3"
+      },
+      "import_active_energy_t1": {
+        "name": "Energie odběr T1"
+      },
+      "import_active_energy_t2": {
+        "name": "Energie odběr T2"
+      },
+      "import_reactive_energy": {
+        "name": "Jalová energie odběr"
+      },
+      "import_reactive_energy_l1": {
+        "name": "Jalová energie odběr L1"
+      },
+      "import_reactive_energy_l2": {
+        "name": "Jalová energie odběr L2"
+      },
+      "import_reactive_energy_l3": {
+        "name": "Jalová energie odběr L3"
+      },
+      "import_reactive_energy_t1": {
+        "name": "Jalová energie odběr T1"
+      },
+      "import_reactive_energy_t2": {
+        "name": "Jalová energie odběr T2"
+      },
+      "modbus_id": {
+        "name": "Modbus adresa"
+      },
+      "power_factor": {
+        "name": "Účiník"
+      },
+      "power_factor_l1": {
+        "name": "Účiník L1"
+      },
+      "power_factor_l2": {
+        "name": "Účiník L2"
+      },
+      "power_factor_l3": {
+        "name": "Účiník L3"
+      },
+      "reactive_power": {
+        "name": "Jalový výkon"
+      },
+      "reactive_power_l1": {
+        "name": "Jalový výkon L1"
+      },
+      "reactive_power_l2": {
+        "name": "Jalový výkon L2"
+      },
+      "reactive_power_l3": {
+        "name": "Jalový výkon L3"
+      },
+      "tariff": {
+        "name": "Tarif",
+        "state": {
+          "t1": "T1 (vysoký)",
+          "t2": "T2 (nízký)"
+        }
+      },
+      "total_active_energy": {
+        "name": "Energie celkem"
+      },
+      "total_active_energy_l1": {
+        "name": "Energie celkem L1"
+      },
+      "total_active_energy_l2": {
+        "name": "Energie celkem L2"
+      },
+      "total_active_energy_l3": {
+        "name": "Energie celkem L3"
+      },
+      "total_active_energy_t1": {
+        "name": "Energie celkem T1"
+      },
+      "total_active_energy_t2": {
+        "name": "Energie celkem T2"
+      },
+      "total_reactive_energy": {
+        "name": "Jalová energie celkem"
+      },
+      "total_reactive_energy_l1": {
+        "name": "Jalová energie celkem L1"
+      },
+      "total_reactive_energy_l2": {
+        "name": "Jalová energie celkem L2"
+      },
+      "total_reactive_energy_l3": {
+        "name": "Jalová energie celkem L3"
+      },
+      "total_reactive_energy_t1": {
+        "name": "Jalová energie celkem T1"
+      },
+      "total_reactive_energy_t2": {
+        "name": "Jalová energie celkem T2"
+      },
+      "voltage": {
+        "name": "Napětí"
+      },
+      "voltage_l1": {
+        "name": "Napětí L1"
+      },
+      "voltage_l2": {
+        "name": "Napětí L2"
+      },
+      "voltage_l3": {
+        "name": "Napětí L3"
+      }
+    }
+  }
+}

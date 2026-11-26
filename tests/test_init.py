@@ -1,0 +1,126 @@
+"""Tests for setup, sensors, diagnostics and unload."""
+from __future__ import annotations
+
+from unittest.mock import MagicMock
+
+from pymodbus.exceptions import ModbusException
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+from custom_components.inepro_metering.diagnostics import (
+    async_get_config_entry_diagnostics,
+)
+
+from .conftest import SERIAL
+
+
+async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_setup_and_sensors(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
+) -> None:
+    await _setup(hass, config_entry)
+    assert config_entry.state is ConfigEntryState.LOADED
+
+    (device,) = dr.async_entries_for_config_entry(
+        dr.async_get(hass), config_entry.entry_id
+    )
+    assert ("inepro_metering", SERIAL) in device.identifiers
+    assert device.model == "PRO380-Mod"
+    assert device.manufacturer == "inepro Metering"
+    assert device.sw_version == "1.18"
+
+    entity_id = er.async_get(hass).async_get_entity_id(
+        "sensor", "inepro_metering", f"{SERIAL}_active_power"
+    )
+    state = hass.states.get(entity_id)
+    # native kW, suggested unit W
+    assert float(state.state) == 805
+    assert state.attributes["unit_of_measurement"] == "W"
+
+    energy = er.async_get(hass).async_get_entity_id(
+        "sensor", "inepro_metering", f"{SERIAL}_total_active_energy_t2"
+    )
+    state = hass.states.get(energy)
+    assert round(float(state.state), 2) == 8345.17
+    assert state.attributes["state_class"] == "total_increasing"
+
+    tariff = er.async_get(hass).async_get_entity_id(
+        "sensor", "inepro_metering", f"{SERIAL}_tariff"
+    )
+    assert hass.states.get(tariff).state == "t2"
+
+    # Per-phase energy and reactive values are registered but disabled
+    phase = er.async_get(hass).async_get(
+        er.async_get(hass).async_get_entity_id(
+            "sensor", "inepro_metering", f"{SERIAL}_import_active_energy_l1"
+        )
+    )
+    assert phase.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+
+
+async def test_names_are_translated(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
+) -> None:
+    await _setup(hass, config_entry)
+    assert hass.states.get("sensor.pro380_mod_21123456_power_l1") is not None
+    assert hass.states.get("sensor.pro380_mod_21123456_energy_import_t1") is not None
+
+
+async def test_unknown_tariff(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
+) -> None:
+    mock_modbus_client.registers[0x6048] = 7
+    await _setup(hass, config_entry)
+    assert hass.states.get("sensor.pro380_mod_21123456_tariff").state == "unknown"
+
+
+async def test_setup_retry_when_meter_unreachable(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
+) -> None:
+    mock_modbus_client.read_holding_registers.side_effect = ModbusException("timeout")
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert config_entry.state is ConfigEntryState.SETUP_RETRY
+    assert mock_modbus_client.close.called
+
+
+async def test_poll_error_marks_unavailable(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
+) -> None:
+    await _setup(hass, config_entry)
+    error = MagicMock()
+    error.isError.return_value = True
+    mock_modbus_client.read_holding_registers.side_effect = None
+    mock_modbus_client.read_holding_registers.return_value = error
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.pro380_mod_21123456_power").state == "unavailable"
+
+
+async def test_diagnostics_redacted(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
+) -> None:
+    await _setup(hass, config_entry)
+    diag = await async_get_config_entry_diagnostics(hass, config_entry)
+    assert diag["entry"]["data"]["host"] == "**REDACTED**"
+    assert diag["info"]["serial_number"] == "**REDACTED**"
+    assert diag["model"] == "PRO380-Mod"
+    assert diag["data"]["tariff"] == 2
+
+
+async def test_unload(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
+) -> None:
+    await _setup(hass, config_entry)
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    assert config_entry.state is ConfigEntryState.NOT_LOADED
+    assert not mock_modbus_client.connected

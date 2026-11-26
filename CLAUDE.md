@@ -6,16 +6,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Home Assistant custom integration for **inepro Metering** Modbus energy meters. Domain: `inepro_metering`. HACS-compatible, minimum HA **2025.9.0** (pymodbus ≥ 3.10). Read-only, sensors only.
 
-The first supported model is the **PRO380-Mod**, reached through an RS-485→TCP gateway (developer setup: Protoss PE11, transparent mode). Transport is `AsyncModbusTcpClient` with `FramerType.RTU` ("RTU over TCP", default) or `FramerType.SOCKET` (Modbus TCP).
+The first supported model is the **PRO380-Mod**. Two connection types are supported, selected by `CONF_CONNECTION` in the entry data:
+- `network`: `AsyncModbusTcpClient` with `FramerType.RTU` ("RTU over TCP", the default) or `FramerType.SOCKET` (Modbus TCP). The developer's setup is a Protoss PE11 in transparent mode.
+- `serial`: `AsyncModbusSerialClient` with RTU framing over a USB/RS-485 adapter. Baud rate, parity and stop bits come from the entry; bytesize is fixed at 8.
 
 Sister project with the same conventions: `~/src/brinkflaircomponent` (ha-brink-flair).
 
 ## Architecture
 
 - **`const.py`**: `Register` (key, address, data type) and `MeterModel` (name, phases, info/poll register tuples, probe register). `MODELS` maps the config key to the model. **New meters are added here as a new `MeterModel`**. Sensors are created only for keys present in the model's `poll_registers`.
-- **`meter.py`**: `MeterClient`, which has no HA imports. It keeps a persistent connection with an `asyncio.Lock`, closes the connection on any error, and does FC03 reads only. `build_blocks()` groups contiguous registers into requests of at most `MAX_READ_COUNT` registers. `decode()` handles float32 big-endian (rounded to 7 significant digits; NaN/inf become None), uint16, and hex32 (serial number).
+- **`meter.py`**: `create_modbus_client(data)` picks the transport. `MeterClient(data, model)`, which has no HA imports (`CONF_HOST` and `CONF_PORT` are re-declared in `const.py`). It keeps a persistent connection with an `asyncio.Lock`, closes the connection on any error, and does FC03 reads only. `build_blocks()` groups contiguous registers into requests of at most `MAX_READ_COUNT` registers. `decode()` handles float32 big-endian (rounded to 7 significant digits; NaN/inf become None), uint16, and hex32 (serial number).
 - **`coordinator.py`**: `IneproCoordinator`, stored as `entry.runtime_data`. `_async_setup` reads the info block (serial, versions) once. Each poll reads `poll_registers`. The device identifier and the entity unique IDs are built from the serial number.
-- **`config_flow.py`**: user and reconfigure steps. The serial number is read from the meter and becomes the entry's unique ID. Reconfigure aborts with `wrong_meter` if the serial number changes.
+- **`config_flow.py`**: `user` and `reconfigure` are menus (network or serial), backed by the steps `network`, `serial`, `reconfigure_network` and `reconfigure_serial`, all handled by `_async_step_connection`. `_normalise()` keeps only the keys of the chosen connection type and converts the select strings to ints. `_list_serial_ports()` prefers `/dev/serial/by-id` paths and runs in the executor. The serial number is read from the meter and becomes the entry's unique ID. Reconfigure aborts with `wrong_meter` if the serial number changes.
 - **`sensor.py`**: declarative `SensorEntityDescription`s with `translation_key` (`has_entity_name`). `_with_phases()` and `_energy_group()` generate the L1–L3 and T1/T2 variants. Per-phase energy, reactive values and average voltage are disabled by default.
 - **`diagnostics.py`**: redacts host, serial number, title and unique ID.
 
@@ -42,7 +44,7 @@ python3 -m venv .venv
 .venv/bin/pytest --cov
 ```
 
-`tests/conftest.py` patches `meter.AsyncModbusTcpClient` with a fake meter that answers by register address (`DEFAULT_REGISTERS`, floats via `float_words()`). Unknown addresses read 0.
+`tests/conftest.py` patches both `meter.AsyncModbusTcpClient` and `meter.AsyncModbusSerialClient` (`mock_client_classes`) with one fake meter that answers by register address (`DEFAULT_REGISTERS`, floats via `float_words()`). Unknown addresses read 0.
 
 ## Conventions
 

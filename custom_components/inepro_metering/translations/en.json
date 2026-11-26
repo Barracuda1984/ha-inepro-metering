@@ -3,36 +3,90 @@
     "step": {
       "user": {
         "title": "Connect to an inepro meter",
+        "description": "How is the meter connected to Home Assistant?",
+        "menu_options": {
+          "network": "Network — RS-485 to Ethernet/Wi-Fi gateway",
+          "serial": "Serial — USB/RS-485 adapter on this host"
+        }
+      },
+      "network": {
+        "title": "Meter behind a Modbus gateway",
         "data": {
           "model": "Meter model",
+          "slave_id": "Modbus address",
           "host": "Host",
           "port": "Port",
-          "slave_id": "Modbus address",
           "framer": "Protocol"
         },
         "data_description": {
           "model": "Only PRO380-Mod is supported for now.",
+          "slave_id": "Modbus ID of the meter (factory default 1). Shown on the meter display.",
           "host": "IP address or host name of the Modbus gateway (e.g. Protoss PE11, USR, Waveshare).",
           "port": "TCP port of the gateway (usually 502).",
-          "slave_id": "Modbus ID of the meter (factory default 1). Shown on the meter display.",
           "framer": "Modbus RTU over TCP for transparent gateways (raw RTU frames, most common); Modbus TCP when the gateway converts to Modbus TCP."
+        }
+      },
+      "serial": {
+        "title": "Meter on a serial adapter",
+        "data": {
+          "model": "Meter model",
+          "slave_id": "Modbus address",
+          "serial_port": "Serial port",
+          "baudrate": "Baud rate",
+          "parity": "Parity",
+          "stopbits": "Stop bits"
+        },
+        "data_description": {
+          "model": "Only PRO380-Mod is supported for now.",
+          "slave_id": "Modbus ID of the meter (factory default 1). Shown on the meter display.",
+          "serial_port": "Pick a detected adapter or type a path. Prefer /dev/serial/by-id/… — it does not change after a reboot.",
+          "baudrate": "Must match the meter (factory default 9600).",
+          "parity": "Must match the meter (factory default Even).",
+          "stopbits": "Usually 1."
         }
       },
       "reconfigure": {
         "title": "Reconfigure inepro meter",
+        "description": "How is the meter connected to Home Assistant?",
+        "menu_options": {
+          "reconfigure_network": "Network — RS-485 to Ethernet/Wi-Fi gateway",
+          "reconfigure_serial": "Serial — USB/RS-485 adapter on this host"
+        }
+      },
+      "reconfigure_network": {
+        "title": "Reconfigure inepro meter",
         "data": {
           "model": "Meter model",
+          "slave_id": "Modbus address",
           "host": "Host",
           "port": "Port",
-          "slave_id": "Modbus address",
           "framer": "Protocol"
         },
         "data_description": {
           "model": "Only PRO380-Mod is supported for now.",
+          "slave_id": "Modbus ID of the meter (factory default 1). Shown on the meter display.",
           "host": "IP address or host name of the Modbus gateway (e.g. Protoss PE11, USR, Waveshare).",
           "port": "TCP port of the gateway (usually 502).",
-          "slave_id": "Modbus ID of the meter (factory default 1). Shown on the meter display.",
           "framer": "Modbus RTU over TCP for transparent gateways (raw RTU frames, most common); Modbus TCP when the gateway converts to Modbus TCP."
+        }
+      },
+      "reconfigure_serial": {
+        "title": "Reconfigure inepro meter",
+        "data": {
+          "model": "Meter model",
+          "slave_id": "Modbus address",
+          "serial_port": "Serial port",
+          "baudrate": "Baud rate",
+          "parity": "Parity",
+          "stopbits": "Stop bits"
+        },
+        "data_description": {
+          "model": "Only PRO380-Mod is supported for now.",
+          "slave_id": "Modbus ID of the meter (factory default 1). Shown on the meter display.",
+          "serial_port": "Pick a detected adapter or type a path. Prefer /dev/serial/by-id/… — it does not change after a reboot.",
+          "baudrate": "Must match the meter (factory default 9600).",
+          "parity": "Must match the meter (factory default Even).",
+          "stopbits": "Usually 1."
         }
       }
     },
@@ -56,6 +110,13 @@
       "options": {
         "rtu_over_tcp": "Modbus RTU over TCP (transparent gateway)",
         "tcp": "Modbus TCP"
+      }
+    },
+    "parity": {
+      "options": {
+        "E": "Even",
+        "N": "None",
+        "O": "Odd"
       }
     }
   },

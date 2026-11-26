@@ -10,6 +10,13 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.inepro_metering.const import (
+    CONF_BAUDRATE,
+    CONF_CONNECTION,
+    CONF_PARITY,
+    CONF_SERIAL_PORT,
+    CONF_STOPBITS,
+    CONNECTION_NETWORK,
+    CONNECTION_SERIAL,
     CONF_FRAMER,
     CONF_MODEL,
     CONF_SLAVE_ID,
@@ -20,11 +27,22 @@ from custom_components.inepro_metering.const import (
 SERIAL = "21123456"
 
 ENTRY_DATA: dict[str, Any] = {
+    CONF_CONNECTION: CONNECTION_NETWORK,
     CONF_MODEL: "pro380",
     "host": "192.168.3.75",
     "port": 502,
     CONF_SLAVE_ID: 1,
     CONF_FRAMER: FRAMER_RTU_OVER_TCP,
+}
+
+SERIAL_ENTRY_DATA: dict[str, Any] = {
+    CONF_CONNECTION: CONNECTION_SERIAL,
+    CONF_MODEL: "pro380",
+    CONF_SLAVE_ID: 1,
+    CONF_SERIAL_PORT: "/dev/ttyUSB0",
+    CONF_BAUDRATE: 9600,
+    CONF_PARITY: "E",
+    CONF_STOPBITS: 1,
 }
 
 
@@ -98,12 +116,25 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
 
 
 @pytest.fixture
-def mock_modbus_client() -> Generator[MagicMock]:
-    """Patch AsyncModbusTcpClient with a fake PRO380-Mod."""
-    with patch(
-        "custom_components.inepro_metering.meter.AsyncModbusTcpClient", autospec=True
-    ) as mock_cls:
-        yield make_fake_client(client=mock_cls.return_value)
+def mock_client_classes() -> Generator[tuple[MagicMock, MagicMock]]:
+    """Patch both pymodbus client classes; both return the same fake meter."""
+    with (
+        patch(
+            "custom_components.inepro_metering.meter.AsyncModbusTcpClient", autospec=True
+        ) as tcp_cls,
+        patch(
+            "custom_components.inepro_metering.meter.AsyncModbusSerialClient",
+            autospec=True,
+        ) as serial_cls,
+    ):
+        serial_cls.return_value = tcp_cls.return_value
+        yield tcp_cls, serial_cls
+
+
+@pytest.fixture
+def mock_modbus_client(mock_client_classes: tuple[MagicMock, MagicMock]) -> MagicMock:
+    """A fake PRO380-Mod behind whichever transport the entry uses."""
+    return make_fake_client(client=mock_client_classes[0].return_value)
 
 
 @pytest.fixture

@@ -6,7 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.inepro_metering.const import FRAMERS, MODELS, TARIFF_MAP
+from custom_components.inepro_metering.const import (
+    FRAMERS,
+    MODELS,
+    PARITIES,
+    TARIFF_MAP,
+)
 from custom_components.inepro_metering.sensor import (
     INFO_DESCRIPTIONS,
     SENSOR_DESCRIPTIONS,
@@ -25,6 +30,11 @@ def test_translation_complete(path: Path) -> None:
     assert set(sensors["tariff"]["state"]) == set(TARIFF_MAP.values())
     assert set(data["selector"]["framer"]["options"]) == set(FRAMERS)
     assert set(data["selector"]["model"]["options"]) == set(MODELS)
+    assert set(data["selector"]["parity"]["options"]) == set(PARITIES)
+    steps = data["config"]["step"]
+    for step in ("network", "serial", "reconfigure_network", "reconfigure_serial"):
+        assert step in steps, step
+    assert set(steps["user"]["menu_options"]) == {"network", "serial"}
 
 
 def test_strings_match_english() -> None:

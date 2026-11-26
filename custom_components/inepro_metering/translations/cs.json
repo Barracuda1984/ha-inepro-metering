@@ -3,36 +3,90 @@
     "step": {
       "user": {
         "title": "Připojit elektroměr inepro",
+        "description": "Jak je elektroměr připojen k Home Assistantu?",
+        "menu_options": {
+          "network": "Síť — převodník RS-485 na Ethernet/Wi-Fi",
+          "serial": "Sériová linka — USB/RS-485 převodník na tomto počítači"
+        }
+      },
+      "network": {
+        "title": "Elektroměr za Modbus bránou",
         "data": {
           "model": "Model elektroměru",
+          "slave_id": "Modbus adresa",
           "host": "Adresa",
           "port": "Port",
-          "slave_id": "Modbus adresa",
           "framer": "Protokol"
         },
         "data_description": {
           "model": "Zatím je podporován jen PRO380-Mod.",
+          "slave_id": "Modbus ID elektroměru (z výroby 1). Zobrazí se na displeji elektroměru.",
           "host": "IP adresa nebo název Modbus brány (např. Protoss PE11, USR, Waveshare).",
           "port": "TCP port brány (obvykle 502).",
-          "slave_id": "Modbus ID elektroměru (z výroby 1). Zobrazí se na displeji elektroměru.",
           "framer": "Modbus RTU over TCP pro transparentní brány (surové RTU rámce, nejčastější); Modbus TCP, pokud brána převádí na Modbus TCP."
+        }
+      },
+      "serial": {
+        "title": "Elektroměr na sériovém převodníku",
+        "data": {
+          "model": "Model elektroměru",
+          "slave_id": "Modbus adresa",
+          "serial_port": "Sériový port",
+          "baudrate": "Přenosová rychlost",
+          "parity": "Parita",
+          "stopbits": "Stop bity"
+        },
+        "data_description": {
+          "model": "Zatím je podporován jen PRO380-Mod.",
+          "slave_id": "Modbus ID elektroměru (z výroby 1). Zobrazí se na displeji elektroměru.",
+          "serial_port": "Vyberte nalezený převodník nebo zadejte cestu. Doporučeno /dev/serial/by-id/… — nemění se po restartu.",
+          "baudrate": "Musí odpovídat elektroměru (z výroby 9600).",
+          "parity": "Musí odpovídat elektroměru (z výroby sudá).",
+          "stopbits": "Obvykle 1."
         }
       },
       "reconfigure": {
         "title": "Změnit nastavení elektroměru inepro",
+        "description": "Jak je elektroměr připojen k Home Assistantu?",
+        "menu_options": {
+          "reconfigure_network": "Síť — převodník RS-485 na Ethernet/Wi-Fi",
+          "reconfigure_serial": "Sériová linka — USB/RS-485 převodník na tomto počítači"
+        }
+      },
+      "reconfigure_network": {
+        "title": "Změnit nastavení elektroměru inepro",
         "data": {
           "model": "Model elektroměru",
+          "slave_id": "Modbus adresa",
           "host": "Adresa",
           "port": "Port",
-          "slave_id": "Modbus adresa",
           "framer": "Protokol"
         },
         "data_description": {
           "model": "Zatím je podporován jen PRO380-Mod.",
+          "slave_id": "Modbus ID elektroměru (z výroby 1). Zobrazí se na displeji elektroměru.",
           "host": "IP adresa nebo název Modbus brány (např. Protoss PE11, USR, Waveshare).",
           "port": "TCP port brány (obvykle 502).",
-          "slave_id": "Modbus ID elektroměru (z výroby 1). Zobrazí se na displeji elektroměru.",
           "framer": "Modbus RTU over TCP pro transparentní brány (surové RTU rámce, nejčastější); Modbus TCP, pokud brána převádí na Modbus TCP."
+        }
+      },
+      "reconfigure_serial": {
+        "title": "Změnit nastavení elektroměru inepro",
+        "data": {
+          "model": "Model elektroměru",
+          "slave_id": "Modbus adresa",
+          "serial_port": "Sériový port",
+          "baudrate": "Přenosová rychlost",
+          "parity": "Parita",
+          "stopbits": "Stop bity"
+        },
+        "data_description": {
+          "model": "Zatím je podporován jen PRO380-Mod.",
+          "slave_id": "Modbus ID elektroměru (z výroby 1). Zobrazí se na displeji elektroměru.",
+          "serial_port": "Vyberte nalezený převodník nebo zadejte cestu. Doporučeno /dev/serial/by-id/… — nemění se po restartu.",
+          "baudrate": "Musí odpovídat elektroměru (z výroby 9600).",
+          "parity": "Musí odpovídat elektroměru (z výroby sudá).",
+          "stopbits": "Obvykle 1."
         }
       }
     },
@@ -56,6 +110,13 @@
       "options": {
         "rtu_over_tcp": "Modbus RTU over TCP (transparentní brána)",
         "tcp": "Modbus TCP"
+      }
+    },
+    "parity": {
+      "options": {
+        "E": "Sudá (Even)",
+        "N": "Žádná (None)",
+        "O": "Lichá (Odd)"
       }
     }
   },

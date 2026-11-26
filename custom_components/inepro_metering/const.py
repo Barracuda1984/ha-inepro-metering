@@ -7,9 +7,20 @@ from typing import Final
 DOMAIN: Final = "inepro_metering"
 MANUFACTURER: Final = "inepro Metering"
 
+CONF_BAUDRATE: Final = "baudrate"
+CONF_CONNECTION: Final = "connection"
 CONF_FRAMER: Final = "framer"
+CONF_HOST: Final = "host"  # same value as homeassistant.const.CONF_HOST
 CONF_MODEL: Final = "model"
+CONF_PARITY: Final = "parity"
+CONF_PORT: Final = "port"  # same value as homeassistant.const.CONF_PORT
+CONF_SERIAL_PORT: Final = "serial_port"
 CONF_SLAVE_ID: Final = "slave_id"
+CONF_STOPBITS: Final = "stopbits"
+
+# How Home Assistant reaches the meter
+CONNECTION_NETWORK: Final = "network"  # RS-485 → Ethernet/Wi-Fi gateway
+CONNECTION_SERIAL: Final = "serial"  # USB/RS-485 adapter on the HA host
 
 FRAMER_RTU_OVER_TCP: Final = "rtu_over_tcp"
 FRAMER_TCP: Final = "tcp"
@@ -18,6 +29,15 @@ FRAMERS: Final = [FRAMER_RTU_OVER_TCP, FRAMER_TCP]
 DEFAULT_PORT: Final = 502
 DEFAULT_SLAVE_ID: Final = 1
 DEFAULT_FRAMER: Final = FRAMER_RTU_OVER_TCP
+
+# Serial line — PRO380-Mod factory default is 9600 baud, 8E1
+BAUDRATES: Final = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200]
+PARITIES: Final = ["E", "N", "O"]
+STOPBITS: Final = [1, 2]
+DEFAULT_BAUDRATE: Final = 9600
+DEFAULT_PARITY: Final = "E"
+DEFAULT_STOPBITS: Final = 1
+SERIAL_BYTESIZE: Final = 8
 DEFAULT_SCAN_INTERVAL: Final = 10  # seconds
 DEFAULT_TIMEOUT: Final = 3  # seconds
 

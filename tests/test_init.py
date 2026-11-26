@@ -14,7 +14,7 @@ from custom_components.inepro_metering.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 
-from .conftest import SERIAL
+from .conftest import SERIAL, SERIAL_ENTRY_DATA
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -124,3 +124,16 @@ async def test_unload(
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     assert config_entry.state is ConfigEntryState.NOT_LOADED
     assert not mock_modbus_client.connected
+
+
+async def test_setup_serial_entry(
+    hass: HomeAssistant, mock_modbus_client: MagicMock, mock_client_classes
+) -> None:
+    entry = MockConfigEntry(
+        domain="inepro_metering", data=SERIAL_ENTRY_DATA, unique_id=SERIAL
+    )
+    await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    tcp_cls, serial_cls = mock_client_classes
+    assert serial_cls.called and not tcp_cls.called
+    assert hass.states.get("sensor.pro380_mod_21123456_tariff").state == "t2"

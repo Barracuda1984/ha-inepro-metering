@@ -6,15 +6,12 @@ from datetime import timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
-    CONF_FRAMER,
     CONF_MODEL,
-    CONF_SLAVE_ID,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     MANUFACTURER,
@@ -40,13 +37,7 @@ class IneproCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def __init__(self, hass: HomeAssistant, entry: IneproConfigEntry) -> None:
         """Initialise the coordinator."""
         self.model = MODELS[entry.data[CONF_MODEL]]
-        self.client = MeterClient(
-            host=entry.data[CONF_HOST],
-            port=entry.data[CONF_PORT],
-            slave_id=entry.data[CONF_SLAVE_ID],
-            framer=entry.data[CONF_FRAMER],
-            model=self.model,
-        )
+        self.client = MeterClient(entry.data, self.model)
         self.info: dict[str, Any] = {}
         super().__init__(
             hass,

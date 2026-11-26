@@ -9,6 +9,6 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/Barracuda1984/ha-inepro-metering/issues",
   "loggers": ["pymodbus"],
-  "requirements": ["pymodbus>=3.10.0,<4"],
+  "requirements": ["pymodbus>=3.10.0,<4", "pyserial>=3.5"],
   "version": "0.1.0"
 }

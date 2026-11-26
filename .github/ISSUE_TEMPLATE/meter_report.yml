@@ -29,8 +29,9 @@ body:
   - type: input
     id: gateway
     attributes:
-      label: Modbus gateway and mode
-      placeholder: "Protoss PE11, RTU over TCP"
+      label: Connection
+      description: Network gateway (brand/model and mode) or USB/RS-485 adapter (brand/chipset)
+      placeholder: "Protoss PE11, RTU over TCP — or — FTDI USB-RS485"
   - type: dropdown
     id: overall
     attributes:

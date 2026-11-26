@@ -6,12 +6,12 @@
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.9%2B-41BDF5.svg)](https://www.home-assistant.io/)
 [![License](https://img.shields.io/github/license/Barracuda1984/ha-inepro-metering)](LICENSE)
 
-Read your **inepro Metering** Modbus energy meter in Home Assistant through an **RS-485 to Ethernet/Wi-Fi gateway**. No ESP board, YAML or Node-RED needed.
+Read your **inepro Metering** Modbus energy meter in Home Assistant, either through an **RS-485 to Ethernet/Wi-Fi gateway** or through a **USB/RS-485 adapter**. No ESP board, YAML or Node-RED needed.
 
 - ⚡ Voltage, current, active / reactive / apparent power and power factor, both total and per phase
 - 📈 Energy counters ready for the **Energy dashboard**: total, import and export, each split by **tariff T1/T2** and by phase
 - 🕑 Active tariff sensor (T1/T2), driven by the meter's tariff input, e.g. from an HDO/ripple-control relay
-- 🔌 **Modbus RTU over TCP** (transparent gateways) or **Modbus TCP**
+- 🔌 Connects via **Modbus RTU over TCP** (transparent gateways), **Modbus TCP** or **Modbus RTU** on a serial port
 - 🧙 UI setup and reconfiguration; the meter is identified by its serial number
 - 🌍 English and Czech
 - 🩺 Downloadable diagnostics for bug and compatibility reports
@@ -33,7 +33,9 @@ Read your **inepro Metering** Modbus energy meter in Home Assistant through an *
 
 ## Hardware
 
-The meter talks Modbus RTU over RS-485. Home Assistant reaches it through a gateway that converts RS-485 to TCP:
+The meter talks Modbus RTU over RS-485. Home Assistant can reach it in two ways.
+
+### Option A: network gateway
 
 ```
 PRO380-Mod ──RS-485 (A/B)── gateway (e.g. Protoss PE11) ──LAN── Home Assistant
@@ -47,7 +49,21 @@ Tested gateway: **Protoss PE11** in transparent mode. USR-TCP232, Waveshare RS48
 - **Serial port:** must match the meter. The PRO380-Mod factory default is **9600 baud, 8E1** (even parity). Check the meter's display menu.
 - **Mode:** TCP server, usually port **502**.
 - **Protocol:** transparent / "None" means **Modbus RTU over TCP** in this integration. If the gateway is set to "Modbus TCP to RTU" conversion, choose **Modbus TCP**.
+
+### Option B: USB/RS-485 adapter
+
+```
+PRO380-Mod ──RS-485 (A/B)── USB adapter (FTDI, CH340, Waveshare…) ──USB── Home Assistant host
+```
+
+- The setup form lists the detected adapters. Prefer the `/dev/serial/by-id/…` path, which stays the same after a reboot, unlike `/dev/ttyUSB0`.
+- Baud rate, parity and stop bits must match the meter. The defaults are 9600, Even and 1.
+- On Home Assistant Container, pass the device to the container (`--device /dev/ttyUSB0`).
+
+### For both options
+
 - **Bus sharing:** only one Modbus master may poll the meter at a time. Stop any old scripts or Node-RED flows reading the same meter.
+- **Wiring:** A to A, B to B. On longer runs, terminate the bus with 120 Ω at both ends.
 
 ## Installation
 
@@ -61,17 +77,21 @@ Copy `custom_components/inepro_metering` into your `config/custom_components/` f
 
 ## Configuration
 
-**Settings → Devices & services → Add integration → inepro Metering**
+**Settings → Devices & services → Add integration → inepro Metering**, then choose **Network** or **Serial**.
 
-| Field | Default | Description |
-|-------|---------|-------------|
-| Meter model | PRO380-Mod | |
-| Host | — | IP address or host name of the gateway |
-| Port | 502 | TCP port of the gateway |
-| Modbus address | 1 | Modbus ID of the meter (meter display) |
-| Protocol | Modbus RTU over TCP | Use Modbus TCP when the gateway converts protocols |
+| Field | Default | Connection | Description |
+|-------|---------|------------|-------------|
+| Meter model | PRO380-Mod | both | |
+| Modbus address | 1 | both | Modbus ID of the meter (meter display) |
+| Host | — | network | IP address or host name of the gateway |
+| Port | 502 | network | TCP port of the gateway |
+| Protocol | Modbus RTU over TCP | network | Use Modbus TCP when the gateway converts protocols |
+| Serial port | first detected | serial | Detected adapter or a typed path |
+| Baud rate | 9600 | serial | Must match the meter |
+| Parity | Even | serial | Must match the meter |
+| Stop bits | 1 | serial | |
 
-The integration reads the meter's serial number during setup. Adding the same meter twice is rejected. To change the address or protocol later, use **⋮ → Reconfigure** on the integration.
+The integration reads the meter's serial number during setup. Adding the same meter twice is rejected. To change the settings later, use **⋮ → Reconfigure** on the integration. Reconfigure can also switch a meter between network and serial.
 
 The integration polls the meter every 10 seconds, using two Modbus requests per poll.
 
@@ -123,7 +143,7 @@ logger:
 ## Known limitations
 
 - The integration is read-only. Meter settings (Modbus ID, baud rate, S0 output, CT ratio) cannot be changed from HA.
-- Only Modbus over TCP is supported. A meter wired directly to a USB/RS-485 adapter on the HA host is not supported yet.
+- Each config entry has its own connection. Several meters on one serial bus would share the port, which is not supported yet. Meters behind a gateway each open their own TCP connection, which most gateways accept.
 - The poll interval is fixed at 10 s.
 
 ## Development

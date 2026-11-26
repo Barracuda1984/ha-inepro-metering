@@ -1,6 +1,7 @@
 """Modbus access to an inepro meter: batched reads and value decoding.
 
-Kept free of Home Assistant imports so it can be shared by the config flow
+Kept free of Home Assistant imports (CONF_HOST/CONF_PORT are re-declared
+in const.py) so it can be shared by the config flow
 and the coordinator and tested in isolation.
 """
 from __future__ import annotations
@@ -9,17 +10,33 @@ import asyncio
 import logging
 import math
 import struct
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from typing import Any
 
-from pymodbus.client import AsyncModbusTcpClient
+from pymodbus.client import (
+    AsyncModbusSerialClient,
+    AsyncModbusTcpClient,
+    ModbusBaseClient,
+)
 from pymodbus.exceptions import ModbusException
 from pymodbus.framer import FramerType
 
 from .const import (
+    CONF_BAUDRATE,
+    CONF_CONNECTION,
+    CONF_FRAMER,
+    CONF_HOST,
+    CONF_PARITY,
+    CONF_PORT,
+    CONF_SERIAL_PORT,
+    CONF_SLAVE_ID,
+    CONF_STOPBITS,
+    CONNECTION_NETWORK,
+    CONNECTION_SERIAL,
     DEFAULT_TIMEOUT,
     FRAMER_RTU_OVER_TCP,
     MAX_READ_COUNT,
+    SERIAL_BYTESIZE,
     TYPE_FLOAT32,
     TYPE_HEX32,
     TYPE_UINT16,
@@ -64,35 +81,54 @@ def decode(reg: Register, words: list[int]) -> Any:
     raise ValueError(f"Unknown data type {reg.data_type}")
 
 
-class MeterClient:
-    """Persistent Modbus connection to one meter.
-
-    A lock serialises all requests: RTU over TCP gateways forward frames to a
-    single RS-485 bus and cannot handle interleaved requests. On any error the
-    connection is closed so the next request reconnects.
-    """
-
-    def __init__(
-        self,
-        host: str,
-        port: int,
-        slave_id: int,
-        framer: str,
-        model: MeterModel,
-    ) -> None:
-        """Initialise the client (does not connect yet)."""
-        self.host = host
-        self.port = port
-        self.slave_id = slave_id
-        self.model = model
-        self._lock = asyncio.Lock()
-        self._client = AsyncModbusTcpClient(
-            host,
-            port=port,
-            framer=FramerType.RTU if framer == FRAMER_RTU_OVER_TCP else FramerType.SOCKET,
+def create_modbus_client(data: Mapping[str, Any]) -> ModbusBaseClient:
+    """Build the pymodbus client for a config entry's connection settings."""
+    if data.get(CONF_CONNECTION, CONNECTION_NETWORK) == CONNECTION_SERIAL:
+        return AsyncModbusSerialClient(
+            data[CONF_SERIAL_PORT],
+            framer=FramerType.RTU,
+            baudrate=data[CONF_BAUDRATE],
+            bytesize=SERIAL_BYTESIZE,
+            parity=data[CONF_PARITY],
+            stopbits=data[CONF_STOPBITS],
             timeout=DEFAULT_TIMEOUT,
             retries=1,
         )
+    return AsyncModbusTcpClient(
+        data[CONF_HOST],
+        port=data[CONF_PORT],
+        framer=(
+            FramerType.RTU
+            if data[CONF_FRAMER] == FRAMER_RTU_OVER_TCP
+            else FramerType.SOCKET
+        ),
+        timeout=DEFAULT_TIMEOUT,
+        retries=1,
+    )
+
+
+def describe_connection(data: Mapping[str, Any]) -> str:
+    """Human-readable connection target for logs and errors."""
+    if data.get(CONF_CONNECTION, CONNECTION_NETWORK) == CONNECTION_SERIAL:
+        return data[CONF_SERIAL_PORT]
+    return f"{data[CONF_HOST]}:{data[CONF_PORT]}"
+
+
+class MeterClient:
+    """Persistent Modbus connection to one meter.
+
+    A lock serialises all requests: the RS-485 bus (directly or behind an
+    RTU over TCP gateway) cannot handle interleaved requests. On any error the
+    connection is closed so the next request reconnects.
+    """
+
+    def __init__(self, data: Mapping[str, Any], model: MeterModel) -> None:
+        """Initialise the client from config entry data (does not connect yet)."""
+        self.target = describe_connection(data)
+        self.slave_id = data[CONF_SLAVE_ID]
+        self.model = model
+        self._lock = asyncio.Lock()
+        self._client = create_modbus_client(data)
         self._poll_blocks = build_blocks(model.poll_registers)
         self._info_blocks = build_blocks(model.info_registers)
 
@@ -102,9 +138,9 @@ class MeterClient:
 
     async def _ensure_connected(self) -> None:
         if not self._client.connected:
-            _LOGGER.debug("Connecting to %s:%s", self.host, self.port)
+            _LOGGER.debug("Connecting to %s", self.target)
             if not await self._client.connect():
-                raise ModbusException(f"Cannot connect to {self.host}:{self.port}")
+                raise ModbusException(f"Cannot connect to {self.target}")
 
     async def _read_blocks(
         self, blocks: list[tuple[int, int, list[Register]]]

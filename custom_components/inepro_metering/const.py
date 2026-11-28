@@ -169,6 +169,8 @@ class MeterModel:
     poll_registers: tuple[Register, ...]
     # Register read in the config flow to verify the connection
     probe_register: int
+    # Float register zeroed by FC16 to reset the resettable energy counter
+    reset_register: int | None = None
 
 
 MODEL_PRO380: Final = MeterModel(
@@ -178,6 +180,7 @@ MODEL_PRO380: Final = MeterModel(
     info_registers=PRO380_INFO_REGISTERS,
     poll_registers=PRO380_POLL_REGISTERS,
     probe_register=0x4000,
+    reset_register=0x6049,
 )
 
 MODELS: Final[dict[str, MeterModel]] = {m.key: m for m in (MODEL_PRO380,)}

@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from pymodbus.exceptions import ModbusException
+from pymodbus.framer import FramerType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from homeassistant import config_entries
@@ -135,6 +136,57 @@ async def test_flow_errors(
     assert result["errors"] == {"base": error}
 
 
+@pytest.mark.parametrize(("chosen", "working"), [("rtu_over_tcp", "tcp"), ("tcp", "rtu_over_tcp")])
+async def test_flow_detects_gateway_protocol(
+    hass: HomeAssistant, mock_modbus_client: MagicMock, chosen: str, working: str
+) -> None:
+    """A gateway that only speaks the other protocol is still added, with that one."""
+    tried: list[str] = []
+
+    async def read_info(data: dict[str, Any]) -> dict[str, Any]:
+        tried.append(data["framer"])
+        if data["framer"] != working:
+            raise ModbusException("no response")
+        return {"serial_number": SERIAL}
+
+    with patch.object(config_flow, "_read_info", side_effect=read_info):
+        result = await _start(hass, "network")
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], _form_input({**ENTRY_DATA, "framer": chosen})
+        )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["framer"] == working
+    assert tried == [chosen, working]
+
+
+async def test_flow_protocol_detection_both_fail(
+    hass: HomeAssistant, mock_modbus_client: MagicMock, mock_client_classes
+) -> None:
+    mock_modbus_client.read_holding_registers.side_effect = ModbusException("timeout")
+    result = await _start(hass, "network")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], _form_input(ENTRY_DATA)
+    )
+    assert result["errors"] == {"base": "cannot_connect"}
+    # The chosen protocol first, then the other one
+    tcp_cls, _ = mock_client_classes
+    framers = [c.kwargs["framer"] for c in tcp_cls.call_args_list]
+    assert framers == [FramerType.RTU, FramerType.SOCKET]
+
+
+async def test_serial_flow_has_no_protocol_fallback(
+    hass: HomeAssistant, mock_modbus_client: MagicMock, mock_client_classes
+) -> None:
+    mock_modbus_client.read_holding_registers.side_effect = ModbusException("timeout")
+    result = await _start(hass, "serial")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], _form_input(SERIAL_ENTRY_DATA)
+    )
+    assert result["errors"] == {"base": "cannot_connect_serial"}
+    _, serial_cls = mock_client_classes
+    assert serial_cls.call_count == 1
+
+
 async def test_flow_cannot_open_connection(
     hass: HomeAssistant, mock_modbus_client: MagicMock
 ) -> None:
@@ -144,7 +196,7 @@ async def test_flow_cannot_open_connection(
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], _form_input(SERIAL_ENTRY_DATA)
     )
-    assert result["errors"] == {"base": "cannot_connect"}
+    assert result["errors"] == {"base": "cannot_connect_serial"}
 
 
 async def test_flow_empty_serial_number(
@@ -230,3 +282,16 @@ async def test_reconfigure_cannot_connect(
         result["flow_id"], _form_input(ENTRY_DATA)
     )
     assert result["errors"] == {"base": "cannot_connect"}
+
+
+async def test_modbus_address_stored_as_int(
+    hass: HomeAssistant, mock_modbus_client: MagicMock
+) -> None:
+    """The number selector sends 5.0; the entry keeps 5."""
+    result = await _start(hass, "network")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**_form_input(ENTRY_DATA), "slave_id": 5.0}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["slave_id"] == 5
+    assert isinstance(result["data"]["slave_id"], int)

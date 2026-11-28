@@ -170,10 +170,15 @@ async def run(args: argparse.Namespace) -> None:
         current_registers: list[int],
         set_values: list[int] | list[bool] | None,
     ) -> None:
-        """Answer reads from the meter state (writes are accepted and ignored)."""
+        """Answer reads from the meter state; a write to 0x6049 resets the counter."""
         if set_values is None:
             for reg in range(address, address + count):
                 current_registers[reg - start_address] = meter.regs.get(reg, 0)
+        elif function_code == 16 and address == 0x6049:
+            _LOGGER.info("Resettable energy counter reset (was %.2f kWh)", meter.day)
+            meter.day = 0.0
+            meter.set_float(0x6049, 0.0)
+        # Other writes are accepted and ignored
 
     device = SimDevice(
         id=0,  # answer any Modbus address

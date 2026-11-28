@@ -23,7 +23,7 @@
           "slave_id": "Modbus ID of the meter (factory default 1). Shown on the meter display.",
           "host": "IP address or host name of the Modbus gateway (e.g. Protoss PE11, USR, Waveshare).",
           "port": "TCP port of the gateway (usually 502).",
-          "framer": "Modbus RTU over TCP for transparent gateways (raw RTU frames, most common); Modbus TCP when the gateway converts to Modbus TCP."
+          "framer": "Modbus RTU over TCP for transparent gateways (raw RTU frames, most common); Modbus TCP when the gateway converts to Modbus TCP. If the meter does not answer, the other protocol is tried automatically."
         }
       },
       "serial": {
@@ -65,7 +65,7 @@
           "slave_id": "Modbus ID of the meter (factory default 1). Shown on the meter display.",
           "host": "IP address or host name of the Modbus gateway (e.g. Protoss PE11, USR, Waveshare).",
           "port": "TCP port of the gateway (usually 502).",
-          "framer": "Modbus RTU over TCP for transparent gateways (raw RTU frames, most common); Modbus TCP when the gateway converts to Modbus TCP."
+          "framer": "Modbus RTU over TCP for transparent gateways (raw RTU frames, most common); Modbus TCP when the gateway converts to Modbus TCP. If the meter does not answer, the other protocol is tried automatically."
         }
       },
       "reconfigure_serial": {
@@ -87,7 +87,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Cannot read the meter — check host, port, protocol and Modbus address",
+      "cannot_connect": "Cannot read the meter — check the IP address/host name, port and Modbus address",
+      "cannot_connect_serial": "Cannot read the meter — check the serial port, baud rate, parity, Modbus address and A/B wiring",
       "unknown": "Unexpected error — check the Home Assistant logs"
     },
     "abort": {
@@ -117,6 +118,11 @@
     }
   },
   "entity": {
+    "button": {
+      "reset_resettable_energy": {
+        "name": "Reset resettable energy counter"
+      }
+    },
     "sensor": {
       "active_power": {
         "name": "Power"
@@ -317,6 +323,11 @@
       "voltage_l3": {
         "name": "Voltage L3"
       }
+    }
+  },
+  "exceptions": {
+    "reset_failed": {
+      "message": "Resetting the energy counter failed: {error}"
     }
   }
 }

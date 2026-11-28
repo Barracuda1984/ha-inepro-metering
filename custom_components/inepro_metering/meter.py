@@ -171,6 +171,28 @@ class MeterClient:
                 raise
         return data
 
+    async def write_registers(self, address: int, values: list[int]) -> None:
+        """Write holding registers with FC16 (the meter accepts few writes)."""
+        async with self._lock:
+            try:
+                await self._ensure_connected()
+                result = await self._client.write_registers(
+                    address=address, values=values, device_id=self.slave_id
+                )
+                if result.isError():
+                    raise ModbusException(
+                        f"Error response writing 0x{address:04X}: {result}"
+                    )
+            except Exception:
+                self._client.close()
+                raise
+
+    async def reset_energy_counter(self) -> None:
+        """Zero the resettable energy counter (float 0.0 = two zero words)."""
+        if self.model.reset_register is None:
+            raise ModbusException(f"{self.model.name} has no resettable counter")
+        await self.write_registers(self.model.reset_register, [0, 0])
+
     async def read_info(self) -> dict[str, Any]:
         """Read the meter information block (serial number, versions, settings)."""
         return await self._read_blocks(self._info_blocks)

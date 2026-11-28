@@ -48,7 +48,7 @@ Tested gateway: **Protoss PE11** in "Modbus TCP to RTU" mode (choose **Modbus TC
 **Gateway settings:**
 - **Serial port:** must match the meter. The PRO380-Mod factory default is **9600 baud, 8E1** (even parity). Check the meter's display menu.
 - **Mode:** TCP server, usually port **502**.
-- **Protocol:** transparent / "None" means **Modbus RTU over TCP** in this integration. If the gateway is set to "Modbus TCP to RTU" conversion, choose **Modbus TCP**.
+- **Protocol:** transparent / "None" means **Modbus RTU over TCP** in this integration. If the gateway is set to "Modbus TCP to RTU" conversion, choose **Modbus TCP**. If you pick the wrong one, the setup form notices that the meter does not answer, tries the other protocol and keeps the one that works.
 
 ### Option B: USB/RS-485 adapter
 
@@ -85,7 +85,7 @@ Copy `custom_components/inepro_metering` into your `config/custom_components/` f
 | Modbus address | 1 | both | Modbus ID of the meter (meter display) |
 | Host | — | network | IP address or host name of the gateway |
 | Port | 502 | network | TCP port of the gateway |
-| Protocol | Modbus RTU over TCP | network | Use Modbus TCP when the gateway converts protocols |
+| Protocol | Modbus RTU over TCP | network | Use Modbus TCP when the gateway converts protocols; the other one is tried automatically if the meter does not answer |
 | Serial port | first detected | serial | Detected adapter or a typed path |
 | Baud rate | 9600 | serial | Must match the meter (300–9600) |
 | Parity | Even | serial | Must match the meter |
@@ -112,6 +112,9 @@ Entity IDs are derived from the device name, e.g. `sensor.pro380_mod_<serial>_po
 | Energy export, T1, T2 | kWh | 0x6018–0x601C |
 | Tariff | T1 / T2 | 0x6048 |
 | Resettable energy counter | kWh | 0x6049 |
+| Reset resettable energy counter (button) | — | writes 0 to 0x6049 |
+
+The resettable counter is called "resettable day counter" in the register list, but it only resets when you press the button (or reset it on the meter), so out of the box it shows about the lifetime total. Reset it to measure, for example, one heating season. The billing registers (total, T1/T2, import/export) are not affected.
 
 ### Disabled by default (enable on the entity page)
 
@@ -141,7 +144,7 @@ logger:
 
 ## Known limitations
 
-- The integration is read-only. Meter settings (Modbus ID, baud rate, S0 output, CT ratio) cannot be changed from HA.
+- The only write is the counter reset. Meter settings (Modbus ID, baud rate, S0 output, CT ratio) cannot be changed from HA.
 - Each config entry has its own connection. Several meters on one serial bus would share the port, which is not supported yet. Meters behind a gateway each open their own TCP connection, which most gateways accept.
 - The poll interval is fixed at 10 s.
 

@@ -18,6 +18,9 @@ from serial.tools import list_ports
 
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -77,7 +80,9 @@ def _common_fields(defaults: dict[str, Any]) -> dict[Any, Any]:
         ),
         vol.Required(
             CONF_SLAVE_ID, default=defaults.get(CONF_SLAVE_ID, DEFAULT_SLAVE_ID)
-        ): vol.All(vol.Coerce(int), vol.Range(min=1, max=247)),
+        ): NumberSelector(
+            NumberSelectorConfig(min=1, max=247, step=1, mode=NumberSelectorMode.BOX)
+        ),
     }
 
 
@@ -139,7 +144,7 @@ def _normalise(connection: str, user_input: dict[str, Any]) -> dict[str, Any]:
     data = {
         CONF_CONNECTION: connection,
         CONF_MODEL: user_input[CONF_MODEL],
-        CONF_SLAVE_ID: user_input[CONF_SLAVE_ID],
+        CONF_SLAVE_ID: int(user_input[CONF_SLAVE_ID]),  # the selector sends a float
     }
     if connection == CONNECTION_SERIAL:
         data.update(
@@ -161,6 +166,36 @@ async def _read_info(data: dict[str, Any]) -> dict[str, Any]:
         return await client.read_info()
     finally:
         client.close()
+
+
+async def _read_info_detect_framer(
+    data: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Read the information block; on a gateway, fall back to the other protocol.
+
+    Gateways either pass RTU frames through (RTU over TCP) or convert Modbus
+    TCP to RTU, and the wrong choice just gets no answer. Returns the data
+    with the protocol that worked, so the entry stores the working one.
+    """
+    try:
+        return data, await _read_info(data)
+    except (ModbusException, OSError, TimeoutError) as err:
+        if data[CONF_CONNECTION] != CONNECTION_NETWORK:
+            raise
+        first_error = err
+    other = next(f for f in FRAMERS if f != data[CONF_FRAMER])
+    alternative = {**data, CONF_FRAMER: other}
+    try:
+        info = await _read_info(alternative)
+    except (ModbusException, OSError, TimeoutError):
+        raise first_error from None
+    _LOGGER.info(
+        "No answer with protocol %s, but %s works; using %s",
+        data[CONF_FRAMER],
+        other,
+        other,
+    )
+    return alternative, info
 
 
 class IneproConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -233,19 +268,23 @@ class IneproConfigFlow(ConfigFlow, domain=DOMAIN):
         reconfigure: bool = False,
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
+        # Separate hints: a gateway needs host/port, a serial line port/baud/wiring
+        cannot_connect = (
+            "cannot_connect_serial" if connection == CONNECTION_SERIAL else "cannot_connect"
+        )
         if user_input is not None:
             data = _normalise(connection, user_input)
             try:
-                info = await _read_info(data)
+                data, info = await _read_info_detect_framer(data)
             except (ModbusException, OSError, TimeoutError):
-                errors["base"] = "cannot_connect"
+                errors["base"] = cannot_connect
             except Exception:
                 _LOGGER.exception("Unexpected error reading meter")
                 errors["base"] = "unknown"
             else:
                 serial_number = info.get("serial_number")
                 if not serial_number:
-                    errors["base"] = "cannot_connect"
+                    errors["base"] = cannot_connect
                 elif reconfigure:
                     await self.async_set_unique_id(serial_number)
                     self._abort_if_unique_id_mismatch(reason="wrong_meter")

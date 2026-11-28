@@ -102,7 +102,13 @@ def make_fake_client(
     async def read_holding(address: int, count: int = 1, **_: Any) -> MagicMock:
         return _result([registers.get(a, 0) for a in range(address, address + count)])
 
+    async def write_registers(address: int, values: list[int], **_: Any) -> MagicMock:
+        for offset, value in enumerate(values):
+            registers[address + offset] = value
+        return _result([])
+
     client.connect = AsyncMock(side_effect=fake_connect)
+    client.write_registers = AsyncMock(side_effect=write_registers)
     client.close = MagicMock(side_effect=fake_close)
     client.read_holding_registers = AsyncMock(side_effect=read_holding)
     client.registers = registers

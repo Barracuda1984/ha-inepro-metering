@@ -23,7 +23,7 @@
           "slave_id": "Modbus ID elektroměru (z výroby 1). Zobrazí se na displeji elektroměru.",
           "host": "IP adresa nebo název Modbus brány (např. Protoss PE11, USR, Waveshare).",
           "port": "TCP port brány (obvykle 502).",
-          "framer": "Modbus RTU over TCP pro transparentní brány (surové RTU rámce, nejčastější); Modbus TCP, pokud brána převádí na Modbus TCP."
+          "framer": "Modbus RTU over TCP pro transparentní brány (surové RTU rámce, nejčastější); Modbus TCP, pokud brána převádí na Modbus TCP. Pokud elektroměr neodpoví, automaticky se vyzkouší druhý protokol."
         }
       },
       "serial": {
@@ -65,7 +65,7 @@
           "slave_id": "Modbus ID elektroměru (z výroby 1). Zobrazí se na displeji elektroměru.",
           "host": "IP adresa nebo název Modbus brány (např. Protoss PE11, USR, Waveshare).",
           "port": "TCP port brány (obvykle 502).",
-          "framer": "Modbus RTU over TCP pro transparentní brány (surové RTU rámce, nejčastější); Modbus TCP, pokud brána převádí na Modbus TCP."
+          "framer": "Modbus RTU over TCP pro transparentní brány (surové RTU rámce, nejčastější); Modbus TCP, pokud brána převádí na Modbus TCP. Pokud elektroměr neodpoví, automaticky se vyzkouší druhý protokol."
         }
       },
       "reconfigure_serial": {
@@ -87,7 +87,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Elektroměr nelze přečíst — zkontrolujte adresu, port, protokol a Modbus adresu",
+      "cannot_connect": "Elektroměr nelze vyčíst — zkontrolujte IP adresu/hostitele, port a Modbus adresu",
+      "cannot_connect_serial": "Elektroměr nelze vyčíst — zkontrolujte sériový port, rychlost, paritu, Modbus adresu a zapojení A/B",
       "unknown": "Neočekávaná chyba — podívejte se do logu Home Assistantu"
     },
     "abort": {
@@ -117,6 +118,11 @@
     }
   },
   "entity": {
+    "button": {
+      "reset_resettable_energy": {
+        "name": "Vynulovat resetovatelný čítač energie"
+      }
+    },
     "sensor": {
       "active_power": {
         "name": "Výkon"
@@ -317,6 +323,11 @@
       "voltage_l3": {
         "name": "Napětí L3"
       }
+    }
+  },
+  "exceptions": {
+    "reset_failed": {
+      "message": "Vynulování čítače energie selhalo: {error}"
     }
   }
 }

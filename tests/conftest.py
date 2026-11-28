@@ -14,7 +14,6 @@ from custom_components.inepro_metering.const import (
     CONF_CONNECTION,
     CONF_PARITY,
     CONF_SERIAL_PORT,
-    CONF_STOPBITS,
     CONNECTION_NETWORK,
     CONNECTION_SERIAL,
     CONF_FRAMER,
@@ -42,7 +41,6 @@ SERIAL_ENTRY_DATA: dict[str, Any] = {
     CONF_SERIAL_PORT: "/dev/ttyUSB0",
     CONF_BAUDRATE: 9600,
     CONF_PARITY: "E",
-    CONF_STOPBITS: 1,
 }
 
 
@@ -65,9 +63,9 @@ DEFAULT_REGISTERS: dict[int, int] = {
     **_floats({0x4005: 1.0, 0x4007: 1.18, 0x4009: 1.03}),
     **_floats(
         {
-            0x5000: 231.0, 0x5002: 230.1, 0x5004: 231.2, 0x5006: 231.7,
+            0x5002: 230.1, 0x5004: 231.2, 0x5006: 231.7,
             0x5008: 50.01,
-            0x500A: 3.5, 0x500C: 1.2, 0x500E: 0.8, 0x5010: 1.5,
+            0x500C: 1.2, 0x500E: 0.8, 0x5010: 1.5,
             0x5012: 0.805, 0x5014: 0.276, 0x5016: 0.184, 0x5018: 0.345,
             0x502A: 0.98,
             0x6000: 12345.67, 0x6002: 4000.5, 0x6004: 8345.17,
@@ -75,6 +73,7 @@ DEFAULT_REGISTERS: dict[int, int] = {
         }
     ),
     0x6048: 2,  # T2
+    **_floats({0x6049: 3.25}),  # resettable counter
 }
 
 

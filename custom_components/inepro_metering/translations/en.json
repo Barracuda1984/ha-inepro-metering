@@ -33,16 +33,14 @@
           "slave_id": "Modbus address",
           "serial_port": "Serial port",
           "baudrate": "Baud rate",
-          "parity": "Parity",
-          "stopbits": "Stop bits"
+          "parity": "Parity"
         },
         "data_description": {
           "model": "Only PRO380-Mod is supported for now.",
           "slave_id": "Modbus ID of the meter (factory default 1). Shown on the meter display.",
           "serial_port": "Pick a detected adapter or type a path. Prefer /dev/serial/by-id/… — it does not change after a reboot.",
           "baudrate": "Must match the meter (factory default 9600).",
-          "parity": "Must match the meter (factory default Even).",
-          "stopbits": "Usually 1."
+          "parity": "Must match the meter (factory default Even)."
         }
       },
       "reconfigure": {
@@ -77,16 +75,14 @@
           "slave_id": "Modbus address",
           "serial_port": "Serial port",
           "baudrate": "Baud rate",
-          "parity": "Parity",
-          "stopbits": "Stop bits"
+          "parity": "Parity"
         },
         "data_description": {
           "model": "Only PRO380-Mod is supported for now.",
           "slave_id": "Modbus ID of the meter (factory default 1). Shown on the meter display.",
           "serial_port": "Pick a detected adapter or type a path. Prefer /dev/serial/by-id/… — it does not change after a reboot.",
           "baudrate": "Must match the meter (factory default 9600).",
-          "parity": "Must match the meter (factory default Even).",
-          "stopbits": "Usually 1."
+          "parity": "Must match the meter (factory default Even)."
         }
       }
     },
@@ -262,6 +258,9 @@
       },
       "reactive_power_l3": {
         "name": "Reactive power L3"
+      },
+      "resettable_energy": {
+        "name": "Resettable energy counter"
       },
       "tariff": {
         "name": "Tariff",

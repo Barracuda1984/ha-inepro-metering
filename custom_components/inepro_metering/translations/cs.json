@@ -33,16 +33,14 @@
           "slave_id": "Modbus adresa",
           "serial_port": "Sériový port",
           "baudrate": "Přenosová rychlost",
-          "parity": "Parita",
-          "stopbits": "Stop bity"
+          "parity": "Parita"
         },
         "data_description": {
           "model": "Zatím je podporován jen PRO380-Mod.",
           "slave_id": "Modbus ID elektroměru (z výroby 1). Zobrazí se na displeji elektroměru.",
           "serial_port": "Vyberte nalezený převodník nebo zadejte cestu. Doporučeno /dev/serial/by-id/… — nemění se po restartu.",
           "baudrate": "Musí odpovídat elektroměru (z výroby 9600).",
-          "parity": "Musí odpovídat elektroměru (z výroby sudá).",
-          "stopbits": "Obvykle 1."
+          "parity": "Musí odpovídat elektroměru (z výroby sudá)."
         }
       },
       "reconfigure": {
@@ -77,16 +75,14 @@
           "slave_id": "Modbus adresa",
           "serial_port": "Sériový port",
           "baudrate": "Přenosová rychlost",
-          "parity": "Parita",
-          "stopbits": "Stop bity"
+          "parity": "Parita"
         },
         "data_description": {
           "model": "Zatím je podporován jen PRO380-Mod.",
           "slave_id": "Modbus ID elektroměru (z výroby 1). Zobrazí se na displeji elektroměru.",
           "serial_port": "Vyberte nalezený převodník nebo zadejte cestu. Doporučeno /dev/serial/by-id/… — nemění se po restartu.",
           "baudrate": "Musí odpovídat elektroměru (z výroby 9600).",
-          "parity": "Musí odpovídat elektroměru (z výroby sudá).",
-          "stopbits": "Obvykle 1."
+          "parity": "Musí odpovídat elektroměru (z výroby sudá)."
         }
       }
     },
@@ -262,6 +258,9 @@
       },
       "reactive_power_l3": {
         "name": "Jalový výkon L3"
+      },
+      "resettable_energy": {
+        "name": "Resetovatelný čítač energie"
       },
       "tariff": {
         "name": "Tarif",

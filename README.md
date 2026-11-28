@@ -43,7 +43,7 @@ PRO380-Mod ──RS-485 (A/B)── gateway (e.g. Protoss PE11) ──LAN── 
 
 ![PRO380-Mod with a Protoss PE11 gateway on the DIN rail](docs/images/pro380-pe11.jpg)
 
-Tested gateway: **Protoss PE11** in transparent mode. USR-TCP232, Waveshare RS485-to-ETH and Elfin EW11 work the same way.
+Tested gateway: **Protoss PE11** in "Modbus TCP to RTU" mode (choose **Modbus TCP** in the integration). USR-TCP232, Waveshare RS485-to-ETH and Elfin EW11 work the same way.
 
 **Gateway settings:**
 - **Serial port:** must match the meter. The PRO380-Mod factory default is **9600 baud, 8E1** (even parity). Check the meter's display menu.
@@ -57,7 +57,7 @@ PRO380-Mod ──RS-485 (A/B)── USB adapter (FTDI, CH340, Waveshare…) ─�
 ```
 
 - The setup form lists the detected adapters. Prefer the `/dev/serial/by-id/…` path, which stays the same after a reboot, unlike `/dev/ttyUSB0`.
-- Baud rate, parity and stop bits must match the meter. The defaults are 9600, Even and 1.
+- Baud rate and parity must match the meter. The defaults are 9600 and Even (8E1). The meter supports 300–9600 baud; data and stop bits are fixed at 8 and 1.
 - On Home Assistant Container, pass the device to the container (`--device /dev/ttyUSB0`).
 
 ### For both options
@@ -87,9 +87,8 @@ Copy `custom_components/inepro_metering` into your `config/custom_components/` f
 | Port | 502 | network | TCP port of the gateway |
 | Protocol | Modbus RTU over TCP | network | Use Modbus TCP when the gateway converts protocols |
 | Serial port | first detected | serial | Detected adapter or a typed path |
-| Baud rate | 9600 | serial | Must match the meter |
+| Baud rate | 9600 | serial | Must match the meter (300–9600) |
 | Parity | Even | serial | Must match the meter |
-| Stop bits | 1 | serial | |
 
 The integration reads the meter's serial number during setup. Adding the same meter twice is rejected. To change the settings later, use **⋮ → Reconfigure** on the integration. Reconfigure can also switch a meter between network and serial.
 
@@ -105,17 +104,17 @@ Entity IDs are derived from the device name, e.g. `sensor.pro380_mod_<serial>_po
 |--------|------|----------|
 | Voltage L1 / L2 / L3 | V | 0x5002–0x5006 |
 | Frequency | Hz | 0x5008 |
-| Current, Current L1 / L2 / L3 | A | 0x500A–0x5010 |
+| Current L1 / L2 / L3 | A | 0x500C–0x5010 |
 | Power, Power L1 / L2 / L3 | W (meter: kW) | 0x5012–0x5018 |
 | Power factor | — | 0x502A |
 | Total energy, T1, T2 | kWh | 0x6000–0x6004 |
 | Energy import, T1, T2 | kWh | 0x600C–0x6010 |
 | Energy export, T1, T2 | kWh | 0x6018–0x601C |
 | Tariff | T1 / T2 | 0x6048 |
+| Resettable energy counter | kWh | 0x6049 |
 
 ### Disabled by default (enable on the entity page)
 
-- **Voltage:** the average of the three phases.
 - **Reactive and apparent power:** total and per phase.
 - **Power factor:** per phase.
 - **Energy counters:** per phase, for total, import and export.

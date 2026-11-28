@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
+import pytest
 from pymodbus.exceptions import ModbusException
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -74,6 +75,33 @@ async def test_names_are_translated(
     assert hass.states.get("sensor.pro380_mod_21123456_energy_import_t1") is not None
 
 
+@pytest.mark.parametrize(("raw", "state"), [(1, "t1"), (2, "t2"), (11, "t1"), (12, "t2")])
+async def test_tariff_values(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_modbus_client: MagicMock,
+    raw: int,
+    state: str,
+) -> None:
+    """1/2 and the "not saved" variants 11/12 map to T1/T2."""
+    mock_modbus_client.registers[0x6048] = raw
+    await _setup(hass, config_entry)
+    assert hass.states.get("sensor.pro380_mod_21123456_tariff").state == state
+
+
+async def test_pro1_only_registers_not_created(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
+) -> None:
+    """Average voltage (0x5000) and total current (0x500A) exist only on PRO1."""
+    await _setup(hass, config_entry)
+    ids = hass.states.async_entity_ids("sensor")
+    assert "sensor.pro380_mod_21123456_voltage" not in ids
+    assert "sensor.pro380_mod_21123456_current" not in ids
+    assert hass.states.get("sensor.pro380_mod_21123456_voltage_l1").state == "230.1"
+    assert hass.states.get("sensor.pro380_mod_21123456_current_l1").state == "1.2"
+    assert hass.states.get("sensor.pro380_mod_21123456_resettable_energy_counter").state == "3.25"
+
+
 async def test_unknown_tariff(
     hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
 ) -> None:
@@ -137,3 +165,14 @@ async def test_setup_serial_entry(
     tcp_cls, serial_cls = mock_client_classes
     assert serial_cls.called and not tcp_cls.called
     assert hass.states.get("sensor.pro380_mod_21123456_tariff").state == "t2"
+
+
+async def test_phase_power_in_watts(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
+) -> None:
+    """Per-phase power uses W like the total (not kW rounded to 0 decimals)."""
+    await _setup(hass, config_entry)
+    for entity_id, watts in (("power", 805), ("power_l1", 276), ("power_l3", 345)):
+        state = hass.states.get(f"sensor.pro380_mod_21123456_{entity_id}")
+        assert state.attributes["unit_of_measurement"] == "W"
+        assert float(state.state) == pytest.approx(watts)

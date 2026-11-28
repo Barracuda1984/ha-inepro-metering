@@ -30,13 +30,14 @@ from .const import (
     CONF_PORT,
     CONF_SERIAL_PORT,
     CONF_SLAVE_ID,
-    CONF_STOPBITS,
     CONNECTION_NETWORK,
     CONNECTION_SERIAL,
     DEFAULT_TIMEOUT,
     FRAMER_RTU_OVER_TCP,
     MAX_READ_COUNT,
+    MAX_READ_GAP,
     SERIAL_BYTESIZE,
+    SERIAL_STOPBITS,
     TYPE_FLOAT32,
     TYPE_HEX32,
     TYPE_UINT16,
@@ -48,18 +49,22 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def build_blocks(registers: Iterable[Register]) -> list[tuple[int, int, list[Register]]]:
-    """Group registers into contiguous read blocks.
+    """Group registers into read blocks.
 
-    Returns ``(start_address, count, registers)`` tuples. A new block starts at
-    any gap in the address range or when a block would exceed MAX_READ_COUNT,
-    so the meter is never asked for addresses outside its map.
+    Returns ``(start_address, count, registers)`` tuples. A gap of up to
+    MAX_READ_GAP registers is read along and ignored, which saves a request
+    when the map skips a value (PRO380: 0x500A, PRO1 only). A larger gap, or a
+    block that would exceed MAX_READ_COUNT, starts a new block, so the meter is
+    not asked for addresses far outside its map.
     """
     blocks: list[tuple[int, int, list[Register]]] = []
     for reg in sorted(registers, key=lambda r: r.address):
         if blocks:
             start, count, regs = blocks[-1]
-            if reg.address == start + count and count + reg.count <= MAX_READ_COUNT:
-                blocks[-1] = (start, count + reg.count, [*regs, reg])
+            gap = reg.address - (start + count)
+            new_count = reg.address + reg.count - start
+            if 0 <= gap <= MAX_READ_GAP and new_count <= MAX_READ_COUNT:
+                blocks[-1] = (start, new_count, [*regs, reg])
                 continue
         blocks.append((reg.address, reg.count, [reg]))
     return blocks
@@ -90,7 +95,7 @@ def create_modbus_client(data: Mapping[str, Any]) -> ModbusBaseClient:
             baudrate=data[CONF_BAUDRATE],
             bytesize=SERIAL_BYTESIZE,
             parity=data[CONF_PARITY],
-            stopbits=data[CONF_STOPBITS],
+            stopbits=SERIAL_STOPBITS,
             timeout=DEFAULT_TIMEOUT,
             retries=1,
         )

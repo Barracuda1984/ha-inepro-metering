@@ -35,7 +35,6 @@ from .const import (
     CONF_PORT,
     CONF_SERIAL_PORT,
     CONF_SLAVE_ID,
-    CONF_STOPBITS,
     CONNECTION_NETWORK,
     CONNECTION_SERIAL,
     DEFAULT_BAUDRATE,
@@ -44,12 +43,10 @@ from .const import (
     DEFAULT_PARITY,
     DEFAULT_PORT,
     DEFAULT_SLAVE_ID,
-    DEFAULT_STOPBITS,
     DOMAIN,
     FRAMERS,
     MODELS,
     PARITIES,
-    STOPBITS,
 )
 from .meter import MeterClient
 
@@ -57,7 +54,7 @@ _LOGGER = logging.getLogger(__name__)
 
 # Keys that belong to each connection type; the others are dropped on save
 NETWORK_KEYS = (CONF_HOST, CONF_PORT, CONF_FRAMER)
-SERIAL_KEYS = (CONF_SERIAL_PORT, CONF_BAUDRATE, CONF_PARITY, CONF_STOPBITS)
+SERIAL_KEYS = (CONF_SERIAL_PORT, CONF_BAUDRATE, CONF_PARITY)
 
 
 def _select(
@@ -114,9 +111,6 @@ def _serial_schema(defaults: dict[str, Any], ports: list[SelectOptionDict]) -> v
             vol.Required(
                 CONF_PARITY, default=defaults.get(CONF_PARITY, DEFAULT_PARITY)
             ): _select(PARITIES, CONF_PARITY),
-            vol.Required(
-                CONF_STOPBITS, default=str(defaults.get(CONF_STOPBITS, DEFAULT_STOPBITS))
-            ): _select([str(s) for s in STOPBITS], mode=SelectSelectorMode.LIST),
         }
     )
 
@@ -153,7 +147,6 @@ def _normalise(connection: str, user_input: dict[str, Any]) -> dict[str, Any]:
                 CONF_SERIAL_PORT: user_input[CONF_SERIAL_PORT],
                 CONF_BAUDRATE: int(user_input[CONF_BAUDRATE]),
                 CONF_PARITY: user_input[CONF_PARITY],
-                CONF_STOPBITS: int(user_input[CONF_STOPBITS]),
             }
         )
     else:

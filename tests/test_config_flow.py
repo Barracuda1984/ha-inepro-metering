@@ -22,7 +22,7 @@ from .conftest import ENTRY_DATA, SERIAL, SERIAL_ENTRY_DATA
 def _form_input(data: dict[str, Any]) -> dict[str, Any]:
     """Config entry data → what the form submits (selectors send strings)."""
     form = {k: v for k, v in data.items() if k != "connection"}
-    for key in ("baudrate", "stopbits"):
+    for key in ("baudrate",):
         if key in form:
             form[key] = str(form[key])
     return form

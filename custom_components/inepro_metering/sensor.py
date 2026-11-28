@@ -22,7 +22,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import TARIFF_MAP
+from .const import TARIFF_MAP, TARIFF_OPTIONS
 from .coordinator import IneproConfigEntry, IneproCoordinator
 
 PARALLEL_UPDATES = 0
@@ -43,6 +43,7 @@ def _with_phases(
                 device_class=base.device_class,
                 state_class=base.state_class,
                 native_unit_of_measurement=base.native_unit_of_measurement,
+                suggested_unit_of_measurement=base.suggested_unit_of_measurement,
                 suggested_display_precision=base.suggested_display_precision,
                 entity_registry_enabled_default=(
                     phases_enabled and base.entity_registry_enabled_default
@@ -93,8 +94,6 @@ SENSOR_DESCRIPTIONS: tuple[SensorEntityDescription, ...] = (
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=UnitOfElectricPotential.VOLT,
             suggested_display_precision=1,
-            # Average of phases — the per-phase values are more useful
-            entity_registry_enabled_default=False,
         )
     ),
     SensorEntityDescription(
@@ -163,6 +162,10 @@ SENSOR_DESCRIPTIONS: tuple[SensorEntityDescription, ...] = (
     *_energy_group("total_active_energy"),
     *_energy_group("import_active_energy"),
     *_energy_group("export_active_energy"),
+    # "Resettable day counter" in the register list. It only resets from the
+    # meter's buttons or a Modbus write, so it usually counts since manufacture.
+    # TOTAL_INCREASING treats a reset to 0 as a new cycle.
+    _energy("resettable_energy"),
     *_energy_group("total_reactive_energy", reactive=True, enabled=False),
     *_energy_group("import_reactive_energy", reactive=True, enabled=False),
     *_energy_group("export_reactive_energy", reactive=True, enabled=False),
@@ -170,7 +173,7 @@ SENSOR_DESCRIPTIONS: tuple[SensorEntityDescription, ...] = (
         key="tariff",
         translation_key="tariff",
         device_class=SensorDeviceClass.ENUM,
-        options=list(TARIFF_MAP.values()),
+        options=TARIFF_OPTIONS,
     ),
 )
 

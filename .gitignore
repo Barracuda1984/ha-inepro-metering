@@ -12,6 +12,7 @@ build/
 # Virtual environments
 .venv/
 venv/
+.venv-dev/
 env/
 
 # Home Assistant local dev instance

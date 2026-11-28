@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Create .venv-dev with Home Assistant for the local dev instance (scripts/develop).
+# HA >= 2026.3 serves the integration's own logos from custom_components/*/brand/.
+# Tests keep their own .venv (see CLAUDE.md), so HA's runtime installs do not
+# touch the pinned test dependencies.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if command -v uv >/dev/null; then
+    [ -d .venv-dev ] || uv venv --python "$(command -v python3)" .venv-dev  # system Python; HA needs >= 3.14
+    uv pip install --python .venv-dev/bin/python "homeassistant>=2026.3" "pymodbus>=3.10.0,<4" "pyserial>=3.5"
+else
+    [ -d .venv-dev ] || python3 -m venv .venv-dev
+    .venv-dev/bin/pip install --upgrade pip
+    .venv-dev/bin/pip install "homeassistant>=2026.3" "pymodbus>=3.10.0,<4" "pyserial>=3.5"
+fi
+.venv-dev/bin/hass --version

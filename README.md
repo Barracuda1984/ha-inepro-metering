@@ -156,6 +156,16 @@ pip install -r requirements_test.txt "pymodbus>=3.10.0,<4"
 pytest --cov
 ```
 
+### Local Home Assistant with a simulated meter
+
+```bash
+scripts/setup              # once: .venv-dev with Home Assistant
+scripts/simulator.py       # terminal 1: simulated PRO380-Mod on 127.0.0.1:5020
+scripts/develop            # terminal 2: Home Assistant on http://localhost:8123
+```
+
+Add the integration with **Network**, host `127.0.0.1`, port `5020` and **Modbus RTU over TCP** (start the simulator with `--framer tcp` to test Modbus TCP). The simulated meter has serial number `99990001`, a fluctuating load on three phases, growing energy counters and a tariff that switches every 5 minutes (`--tariff-period`). Reads outside the documented register ranges get an exception response, like on the real meter.
+
 ## Credits
 
 - Register map: inepro Metering *PRO380 user manual* (Modbus chapter), verified with an earlier standalone script ([pro380-modbus-meter-mqtt-influx](https://github.com/Barracuda1984/pro380-modbus-meter-mqtt-influx)).

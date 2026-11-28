@@ -13,7 +13,7 @@ Read your **inepro Metering** Modbus energy meter in Home Assistant, either thro
 - 🕑 Active tariff sensor (T1/T2), driven by the meter's tariff input, e.g. from an HDO/ripple-control relay
 - 🔌 Connects via **Modbus RTU over TCP** (transparent gateways), **Modbus TCP** or **Modbus RTU** on a serial port
 - 🧙 UI setup and reconfiguration; the meter is identified by its serial number
-- 🌍 English and Czech
+- 🌍 English, Czech, German, Dutch and French
 - 🩺 Downloadable diagnostics for bug and compatibility reports
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Barracuda1984&repository=ha-inepro-metering&category=integration)

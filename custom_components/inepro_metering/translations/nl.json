@@ -1,0 +1,333 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Verbinden met een inepro-meter",
+        "description": "Hoe is de meter met Home Assistant verbonden?",
+        "menu_options": {
+          "network": "Netwerk — RS-485-naar-Ethernet/wifi-gateway",
+          "serial": "Serieel — USB/RS-485-adapter op deze host"
+        }
+      },
+      "network": {
+        "title": "Meter achter een Modbus-gateway",
+        "data": {
+          "model": "Metermodel",
+          "slave_id": "Modbus-adres",
+          "host": "Host",
+          "port": "Poort",
+          "framer": "Protocol"
+        },
+        "data_description": {
+          "model": "Voorlopig wordt alleen de PRO380-Mod ondersteund.",
+          "slave_id": "Modbus-ID van de meter (fabrieksinstelling 1). Staat op het display van de meter.",
+          "host": "IP-adres of hostnaam van de Modbus-gateway (bijv. Protoss PE11, USR, Waveshare).",
+          "port": "TCP-poort van de gateway (meestal 502).",
+          "framer": "Modbus RTU over TCP voor transparante gateways (ruwe RTU-frames, het meest gebruikt); Modbus TCP als de gateway naar Modbus TCP omzet. Als de meter niet antwoordt, wordt automatisch het andere protocol geprobeerd."
+        }
+      },
+      "serial": {
+        "title": "Meter op een seriële adapter",
+        "data": {
+          "model": "Metermodel",
+          "slave_id": "Modbus-adres",
+          "serial_port": "Seriële poort",
+          "baudrate": "Baudrate",
+          "parity": "Pariteit"
+        },
+        "data_description": {
+          "model": "Voorlopig wordt alleen de PRO380-Mod ondersteund.",
+          "slave_id": "Modbus-ID van de meter (fabrieksinstelling 1). Staat op het display van de meter.",
+          "serial_port": "Kies een gevonden adapter of typ een pad. Gebruik bij voorkeur /dev/serial/by-id/… – dat pad verandert niet na een herstart.",
+          "baudrate": "Moet overeenkomen met de meter (fabrieksinstelling 9600).",
+          "parity": "Moet overeenkomen met de meter (fabrieksinstelling Even)."
+        }
+      },
+      "reconfigure": {
+        "title": "inepro-meter opnieuw configureren",
+        "description": "Hoe is de meter met Home Assistant verbonden?",
+        "menu_options": {
+          "reconfigure_network": "Netwerk — RS-485-naar-Ethernet/wifi-gateway",
+          "reconfigure_serial": "Serieel — USB/RS-485-adapter op deze host"
+        }
+      },
+      "reconfigure_network": {
+        "title": "inepro-meter opnieuw configureren",
+        "data": {
+          "model": "Metermodel",
+          "slave_id": "Modbus-adres",
+          "host": "Host",
+          "port": "Poort",
+          "framer": "Protocol"
+        },
+        "data_description": {
+          "model": "Voorlopig wordt alleen de PRO380-Mod ondersteund.",
+          "slave_id": "Modbus-ID van de meter (fabrieksinstelling 1). Staat op het display van de meter.",
+          "host": "IP-adres of hostnaam van de Modbus-gateway (bijv. Protoss PE11, USR, Waveshare).",
+          "port": "TCP-poort van de gateway (meestal 502).",
+          "framer": "Modbus RTU over TCP voor transparante gateways (ruwe RTU-frames, het meest gebruikt); Modbus TCP als de gateway naar Modbus TCP omzet. Als de meter niet antwoordt, wordt automatisch het andere protocol geprobeerd."
+        }
+      },
+      "reconfigure_serial": {
+        "title": "inepro-meter opnieuw configureren",
+        "data": {
+          "model": "Metermodel",
+          "slave_id": "Modbus-adres",
+          "serial_port": "Seriële poort",
+          "baudrate": "Baudrate",
+          "parity": "Pariteit"
+        },
+        "data_description": {
+          "model": "Voorlopig wordt alleen de PRO380-Mod ondersteund.",
+          "slave_id": "Modbus-ID van de meter (fabrieksinstelling 1). Staat op het display van de meter.",
+          "serial_port": "Kies een gevonden adapter of typ een pad. Gebruik bij voorkeur /dev/serial/by-id/… – dat pad verandert niet na een herstart.",
+          "baudrate": "Moet overeenkomen met de meter (fabrieksinstelling 9600).",
+          "parity": "Moet overeenkomen met de meter (fabrieksinstelling Even)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kan de meter niet uitlezen — controleer het IP-adres/de hostnaam, de poort en het Modbus-adres",
+      "cannot_connect_serial": "Kan de meter niet uitlezen — controleer de seriële poort, baudrate, pariteit, het Modbus-adres en de A/B-bedrading",
+      "unknown": "Onverwachte fout — controleer de Home Assistant-logboeken"
+    },
+    "abort": {
+      "already_configured": "Deze meter is al geconfigureerd",
+      "reconfigure_successful": "Herconfiguratie geslaagd",
+      "wrong_meter": "Op dit adres antwoordde een andere meter (serienummer gewijzigd)"
+    }
+  },
+  "selector": {
+    "model": {
+      "options": {
+        "pro380": "PRO380-Mod"
+      }
+    },
+    "framer": {
+      "options": {
+        "rtu_over_tcp": "Modbus RTU over TCP (transparante gateway)",
+        "tcp": "Modbus TCP"
+      }
+    },
+    "parity": {
+      "options": {
+        "E": "Even",
+        "N": "Geen",
+        "O": "Oneven"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "reset_resettable_energy": {
+        "name": "Resetbare energieteller resetten"
+      }
+    },
+    "sensor": {
+      "active_power": {
+        "name": "Vermogen"
+      },
+      "active_power_l1": {
+        "name": "Vermogen L1"
+      },
+      "active_power_l2": {
+        "name": "Vermogen L2"
+      },
+      "active_power_l3": {
+        "name": "Vermogen L3"
+      },
+      "apparent_power": {
+        "name": "Schijnbaar vermogen"
+      },
+      "apparent_power_l1": {
+        "name": "Schijnbaar vermogen L1"
+      },
+      "apparent_power_l2": {
+        "name": "Schijnbaar vermogen L2"
+      },
+      "apparent_power_l3": {
+        "name": "Schijnbaar vermogen L3"
+      },
+      "baud_rate": {
+        "name": "Baudrate"
+      },
+      "current": {
+        "name": "Stroom"
+      },
+      "current_l1": {
+        "name": "Stroom L1"
+      },
+      "current_l2": {
+        "name": "Stroom L2"
+      },
+      "current_l3": {
+        "name": "Stroom L3"
+      },
+      "export_active_energy": {
+        "name": "Energie teruglevering"
+      },
+      "export_active_energy_l1": {
+        "name": "Energie teruglevering L1"
+      },
+      "export_active_energy_l2": {
+        "name": "Energie teruglevering L2"
+      },
+      "export_active_energy_l3": {
+        "name": "Energie teruglevering L3"
+      },
+      "export_active_energy_t1": {
+        "name": "Energie teruglevering T1"
+      },
+      "export_active_energy_t2": {
+        "name": "Energie teruglevering T2"
+      },
+      "export_reactive_energy": {
+        "name": "Blindenergie teruglevering"
+      },
+      "export_reactive_energy_l1": {
+        "name": "Blindenergie teruglevering L1"
+      },
+      "export_reactive_energy_l2": {
+        "name": "Blindenergie teruglevering L2"
+      },
+      "export_reactive_energy_l3": {
+        "name": "Blindenergie teruglevering L3"
+      },
+      "export_reactive_energy_t1": {
+        "name": "Blindenergie teruglevering T1"
+      },
+      "export_reactive_energy_t2": {
+        "name": "Blindenergie teruglevering T2"
+      },
+      "frequency": {
+        "name": "Frequentie"
+      },
+      "import_active_energy": {
+        "name": "Energie afname"
+      },
+      "import_active_energy_l1": {
+        "name": "Energie afname L1"
+      },
+      "import_active_energy_l2": {
+        "name": "Energie afname L2"
+      },
+      "import_active_energy_l3": {
+        "name": "Energie afname L3"
+      },
+      "import_active_energy_t1": {
+        "name": "Energie afname T1"
+      },
+      "import_active_energy_t2": {
+        "name": "Energie afname T2"
+      },
+      "import_reactive_energy": {
+        "name": "Blindenergie afname"
+      },
+      "import_reactive_energy_l1": {
+        "name": "Blindenergie afname L1"
+      },
+      "import_reactive_energy_l2": {
+        "name": "Blindenergie afname L2"
+      },
+      "import_reactive_energy_l3": {
+        "name": "Blindenergie afname L3"
+      },
+      "import_reactive_energy_t1": {
+        "name": "Blindenergie afname T1"
+      },
+      "import_reactive_energy_t2": {
+        "name": "Blindenergie afname T2"
+      },
+      "modbus_id": {
+        "name": "Modbus-adres"
+      },
+      "power_factor": {
+        "name": "Arbeidsfactor"
+      },
+      "power_factor_l1": {
+        "name": "Arbeidsfactor L1"
+      },
+      "power_factor_l2": {
+        "name": "Arbeidsfactor L2"
+      },
+      "power_factor_l3": {
+        "name": "Arbeidsfactor L3"
+      },
+      "reactive_power": {
+        "name": "Blindvermogen"
+      },
+      "reactive_power_l1": {
+        "name": "Blindvermogen L1"
+      },
+      "reactive_power_l2": {
+        "name": "Blindvermogen L2"
+      },
+      "reactive_power_l3": {
+        "name": "Blindvermogen L3"
+      },
+      "resettable_energy": {
+        "name": "Resetbare energieteller"
+      },
+      "tariff": {
+        "name": "Tarief",
+        "state": {
+          "t1": "T1 (hoog)",
+          "t2": "T2 (laag)"
+        }
+      },
+      "total_active_energy": {
+        "name": "Totale energie"
+      },
+      "total_active_energy_l1": {
+        "name": "Totale energie L1"
+      },
+      "total_active_energy_l2": {
+        "name": "Totale energie L2"
+      },
+      "total_active_energy_l3": {
+        "name": "Totale energie L3"
+      },
+      "total_active_energy_t1": {
+        "name": "Totale energie T1"
+      },
+      "total_active_energy_t2": {
+        "name": "Totale energie T2"
+      },
+      "total_reactive_energy": {
+        "name": "Totale blindenergie"
+      },
+      "total_reactive_energy_l1": {
+        "name": "Totale blindenergie L1"
+      },
+      "total_reactive_energy_l2": {
+        "name": "Totale blindenergie L2"
+      },
+      "total_reactive_energy_l3": {
+        "name": "Totale blindenergie L3"
+      },
+      "total_reactive_energy_t1": {
+        "name": "Totale blindenergie T1"
+      },
+      "total_reactive_energy_t2": {
+        "name": "Totale blindenergie T2"
+      },
+      "voltage": {
+        "name": "Spanning"
+      },
+      "voltage_l1": {
+        "name": "Spanning L1"
+      },
+      "voltage_l2": {
+        "name": "Spanning L2"
+      },
+      "voltage_l3": {
+        "name": "Spanning L3"
+      }
+    }
+  },
+  "exceptions": {
+    "reset_failed": {
+      "message": "Resetten van de energieteller mislukt: {error}"
+    }
+  }
+}

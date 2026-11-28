@@ -46,7 +46,7 @@ Verified on the real meter (2026-11-28, Modbus TCP via PE11): serial `0x4000` = 
 
 ## Strings
 
-`strings.json` is the source of truth and must equal `translations/en.json`. `cs.json` is also maintained. `tests/test_translations.py` checks that every sensor `translation_key` and every selector option is translated.
+`strings.json` is the source of truth and must equal `translations/en.json`. `cs`, `de`, `nl` and `fr` are also maintained (same set as ha-brink-flair); add every new string to all five. `tests/test_translations.py` checks that every sensor `translation_key` and every selector option is translated, and that each language has exactly the English keys and keeps placeholders such as `{error}`.
 
 ## Tests
 

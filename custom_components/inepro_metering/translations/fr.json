@@ -1,0 +1,333 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Se connecter à un compteur inepro",
+        "description": "Comment le compteur est-il relié à Home Assistant ?",
+        "menu_options": {
+          "network": "Réseau — passerelle RS-485 vers Ethernet/Wi-Fi",
+          "serial": "Série — adaptateur USB/RS-485 sur cet hôte"
+        }
+      },
+      "network": {
+        "title": "Compteur derrière une passerelle Modbus",
+        "data": {
+          "model": "Modèle de compteur",
+          "slave_id": "Adresse Modbus",
+          "host": "Hôte",
+          "port": "Port",
+          "framer": "Protocole"
+        },
+        "data_description": {
+          "model": "Seul le PRO380-Mod est pris en charge pour le moment.",
+          "slave_id": "ID Modbus du compteur (1 par défaut). Affiché sur l'écran du compteur.",
+          "host": "Adresse IP ou nom d'hôte de la passerelle Modbus (p. ex. Protoss PE11, USR, Waveshare).",
+          "port": "Port TCP de la passerelle (généralement 502).",
+          "framer": "Modbus RTU over TCP pour les passerelles transparentes (trames RTU brutes, le plus courant) ; Modbus TCP si la passerelle convertit en Modbus TCP. Si le compteur ne répond pas, l'autre protocole est essayé automatiquement."
+        }
+      },
+      "serial": {
+        "title": "Compteur sur un adaptateur série",
+        "data": {
+          "model": "Modèle de compteur",
+          "slave_id": "Adresse Modbus",
+          "serial_port": "Port série",
+          "baudrate": "Débit (bauds)",
+          "parity": "Parité"
+        },
+        "data_description": {
+          "model": "Seul le PRO380-Mod est pris en charge pour le moment.",
+          "slave_id": "ID Modbus du compteur (1 par défaut). Affiché sur l'écran du compteur.",
+          "serial_port": "Choisissez un adaptateur détecté ou saisissez un chemin. Préférez /dev/serial/by-id/… : ce chemin ne change pas après un redémarrage.",
+          "baudrate": "Doit correspondre au compteur (9600 par défaut).",
+          "parity": "Doit correspondre au compteur (paire par défaut)."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurer le compteur inepro",
+        "description": "Comment le compteur est-il relié à Home Assistant ?",
+        "menu_options": {
+          "reconfigure_network": "Réseau — passerelle RS-485 vers Ethernet/Wi-Fi",
+          "reconfigure_serial": "Série — adaptateur USB/RS-485 sur cet hôte"
+        }
+      },
+      "reconfigure_network": {
+        "title": "Reconfigurer le compteur inepro",
+        "data": {
+          "model": "Modèle de compteur",
+          "slave_id": "Adresse Modbus",
+          "host": "Hôte",
+          "port": "Port",
+          "framer": "Protocole"
+        },
+        "data_description": {
+          "model": "Seul le PRO380-Mod est pris en charge pour le moment.",
+          "slave_id": "ID Modbus du compteur (1 par défaut). Affiché sur l'écran du compteur.",
+          "host": "Adresse IP ou nom d'hôte de la passerelle Modbus (p. ex. Protoss PE11, USR, Waveshare).",
+          "port": "Port TCP de la passerelle (généralement 502).",
+          "framer": "Modbus RTU over TCP pour les passerelles transparentes (trames RTU brutes, le plus courant) ; Modbus TCP si la passerelle convertit en Modbus TCP. Si le compteur ne répond pas, l'autre protocole est essayé automatiquement."
+        }
+      },
+      "reconfigure_serial": {
+        "title": "Reconfigurer le compteur inepro",
+        "data": {
+          "model": "Modèle de compteur",
+          "slave_id": "Adresse Modbus",
+          "serial_port": "Port série",
+          "baudrate": "Débit (bauds)",
+          "parity": "Parité"
+        },
+        "data_description": {
+          "model": "Seul le PRO380-Mod est pris en charge pour le moment.",
+          "slave_id": "ID Modbus du compteur (1 par défaut). Affiché sur l'écran du compteur.",
+          "serial_port": "Choisissez un adaptateur détecté ou saisissez un chemin. Préférez /dev/serial/by-id/… : ce chemin ne change pas après un redémarrage.",
+          "baudrate": "Doit correspondre au compteur (9600 par défaut).",
+          "parity": "Doit correspondre au compteur (paire par défaut)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de lire le compteur — vérifiez l'adresse IP/le nom d'hôte, le port et l'adresse Modbus",
+      "cannot_connect_serial": "Impossible de lire le compteur — vérifiez le port série, le débit, la parité, l'adresse Modbus et le câblage A/B",
+      "unknown": "Erreur inattendue — consultez les journaux de Home Assistant"
+    },
+    "abort": {
+      "already_configured": "Ce compteur est déjà configuré",
+      "reconfigure_successful": "Reconfiguration réussie",
+      "wrong_meter": "Un autre compteur a répondu à cette adresse (numéro de série différent)"
+    }
+  },
+  "selector": {
+    "model": {
+      "options": {
+        "pro380": "PRO380-Mod"
+      }
+    },
+    "framer": {
+      "options": {
+        "rtu_over_tcp": "Modbus RTU over TCP (passerelle transparente)",
+        "tcp": "Modbus TCP"
+      }
+    },
+    "parity": {
+      "options": {
+        "E": "Paire",
+        "N": "Aucune",
+        "O": "Impaire"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "reset_resettable_energy": {
+        "name": "Remettre à zéro le compteur d'énergie réinitialisable"
+      }
+    },
+    "sensor": {
+      "active_power": {
+        "name": "Puissance"
+      },
+      "active_power_l1": {
+        "name": "Puissance L1"
+      },
+      "active_power_l2": {
+        "name": "Puissance L2"
+      },
+      "active_power_l3": {
+        "name": "Puissance L3"
+      },
+      "apparent_power": {
+        "name": "Puissance apparente"
+      },
+      "apparent_power_l1": {
+        "name": "Puissance apparente L1"
+      },
+      "apparent_power_l2": {
+        "name": "Puissance apparente L2"
+      },
+      "apparent_power_l3": {
+        "name": "Puissance apparente L3"
+      },
+      "baud_rate": {
+        "name": "Débit (bauds)"
+      },
+      "current": {
+        "name": "Courant"
+      },
+      "current_l1": {
+        "name": "Courant L1"
+      },
+      "current_l2": {
+        "name": "Courant L2"
+      },
+      "current_l3": {
+        "name": "Courant L3"
+      },
+      "export_active_energy": {
+        "name": "Énergie injectée"
+      },
+      "export_active_energy_l1": {
+        "name": "Énergie injectée L1"
+      },
+      "export_active_energy_l2": {
+        "name": "Énergie injectée L2"
+      },
+      "export_active_energy_l3": {
+        "name": "Énergie injectée L3"
+      },
+      "export_active_energy_t1": {
+        "name": "Énergie injectée T1"
+      },
+      "export_active_energy_t2": {
+        "name": "Énergie injectée T2"
+      },
+      "export_reactive_energy": {
+        "name": "Énergie réactive injectée"
+      },
+      "export_reactive_energy_l1": {
+        "name": "Énergie réactive injectée L1"
+      },
+      "export_reactive_energy_l2": {
+        "name": "Énergie réactive injectée L2"
+      },
+      "export_reactive_energy_l3": {
+        "name": "Énergie réactive injectée L3"
+      },
+      "export_reactive_energy_t1": {
+        "name": "Énergie réactive injectée T1"
+      },
+      "export_reactive_energy_t2": {
+        "name": "Énergie réactive injectée T2"
+      },
+      "frequency": {
+        "name": "Fréquence"
+      },
+      "import_active_energy": {
+        "name": "Énergie soutirée"
+      },
+      "import_active_energy_l1": {
+        "name": "Énergie soutirée L1"
+      },
+      "import_active_energy_l2": {
+        "name": "Énergie soutirée L2"
+      },
+      "import_active_energy_l3": {
+        "name": "Énergie soutirée L3"
+      },
+      "import_active_energy_t1": {
+        "name": "Énergie soutirée T1"
+      },
+      "import_active_energy_t2": {
+        "name": "Énergie soutirée T2"
+      },
+      "import_reactive_energy": {
+        "name": "Énergie réactive soutirée"
+      },
+      "import_reactive_energy_l1": {
+        "name": "Énergie réactive soutirée L1"
+      },
+      "import_reactive_energy_l2": {
+        "name": "Énergie réactive soutirée L2"
+      },
+      "import_reactive_energy_l3": {
+        "name": "Énergie réactive soutirée L3"
+      },
+      "import_reactive_energy_t1": {
+        "name": "Énergie réactive soutirée T1"
+      },
+      "import_reactive_energy_t2": {
+        "name": "Énergie réactive soutirée T2"
+      },
+      "modbus_id": {
+        "name": "Adresse Modbus"
+      },
+      "power_factor": {
+        "name": "Facteur de puissance"
+      },
+      "power_factor_l1": {
+        "name": "Facteur de puissance L1"
+      },
+      "power_factor_l2": {
+        "name": "Facteur de puissance L2"
+      },
+      "power_factor_l3": {
+        "name": "Facteur de puissance L3"
+      },
+      "reactive_power": {
+        "name": "Puissance réactive"
+      },
+      "reactive_power_l1": {
+        "name": "Puissance réactive L1"
+      },
+      "reactive_power_l2": {
+        "name": "Puissance réactive L2"
+      },
+      "reactive_power_l3": {
+        "name": "Puissance réactive L3"
+      },
+      "resettable_energy": {
+        "name": "Compteur d'énergie réinitialisable"
+      },
+      "tariff": {
+        "name": "Tarif",
+        "state": {
+          "t1": "T1 (heures pleines)",
+          "t2": "T2 (heures creuses)"
+        }
+      },
+      "total_active_energy": {
+        "name": "Énergie totale"
+      },
+      "total_active_energy_l1": {
+        "name": "Énergie totale L1"
+      },
+      "total_active_energy_l2": {
+        "name": "Énergie totale L2"
+      },
+      "total_active_energy_l3": {
+        "name": "Énergie totale L3"
+      },
+      "total_active_energy_t1": {
+        "name": "Énergie totale T1"
+      },
+      "total_active_energy_t2": {
+        "name": "Énergie totale T2"
+      },
+      "total_reactive_energy": {
+        "name": "Énergie réactive totale"
+      },
+      "total_reactive_energy_l1": {
+        "name": "Énergie réactive totale L1"
+      },
+      "total_reactive_energy_l2": {
+        "name": "Énergie réactive totale L2"
+      },
+      "total_reactive_energy_l3": {
+        "name": "Énergie réactive totale L3"
+      },
+      "total_reactive_energy_t1": {
+        "name": "Énergie réactive totale T1"
+      },
+      "total_reactive_energy_t2": {
+        "name": "Énergie réactive totale T2"
+      },
+      "voltage": {
+        "name": "Tension"
+      },
+      "voltage_l1": {
+        "name": "Tension L1"
+      },
+      "voltage_l2": {
+        "name": "Tension L2"
+      },
+      "voltage_l3": {
+        "name": "Tension L3"
+      }
+    }
+  },
+  "exceptions": {
+    "reset_failed": {
+      "message": "Échec de la remise à zéro du compteur d'énergie : {error}"
+    }
+  }
+}

@@ -12,4 +12,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Button to reset the resettable energy counter (FC16 write to 0x6049); the billing registers are not touched.
 - Config flow tries the other gateway protocol (RTU over TCP / Modbus TCP) when the meter does not answer, and stores the one that works.
 - Diagnostics download with host and serial number redacted.
-- English and Czech translations.
+- English, Czech, German, Dutch and French translations.

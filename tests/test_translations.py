@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -41,3 +42,28 @@ def test_strings_match_english() -> None:
     assert json.loads((ROOT / "strings.json").read_text()) == json.loads(
         (ROOT / "translations" / "en.json").read_text()
     )
+
+
+def _leaves(data: dict, prefix: str = "") -> dict[str, str]:
+    """Flatten nested strings to {"a.b.c": text}."""
+    out: dict[str, str] = {}
+    for key, value in data.items():
+        path = f"{prefix}{key}"
+        if isinstance(value, dict):
+            out.update(_leaves(value, f"{path}."))
+        else:
+            out[path] = value
+    return out
+
+
+@pytest.mark.parametrize(
+    "path", sorted((ROOT / "translations").glob("*.json")), ids=lambda p: p.name
+)
+def test_same_keys_and_placeholders_as_english(path: Path) -> None:
+    """No missing or stale keys, and placeholders like {error} are kept."""
+    english = _leaves(json.loads((ROOT / "strings.json").read_text(encoding="utf-8")))
+    other = _leaves(json.loads(path.read_text(encoding="utf-8")))
+    assert set(other) == set(english)
+    for key, text in english.items():
+        for placeholder in re.findall(r"\{\w+\}", text):
+            assert placeholder in other[key], (key, placeholder)

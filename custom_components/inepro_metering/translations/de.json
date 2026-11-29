@@ -1,0 +1,333 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit einem inepro-Zähler verbinden",
+        "description": "Wie ist der Zähler mit Home Assistant verbunden?",
+        "menu_options": {
+          "network": "Netzwerk — RS-485-zu-Ethernet/WLAN-Gateway",
+          "serial": "Seriell — USB/RS-485-Adapter an diesem Host"
+        }
+      },
+      "network": {
+        "title": "Zähler hinter einem Modbus-Gateway",
+        "data": {
+          "model": "Zählermodell",
+          "slave_id": "Modbus-Adresse",
+          "host": "Host",
+          "port": "Port",
+          "framer": "Protokoll"
+        },
+        "data_description": {
+          "model": "Derzeit wird nur der PRO380-Mod unterstützt.",
+          "slave_id": "Modbus-ID des Zählers (Werkseinstellung 1). Wird im Zählerdisplay angezeigt.",
+          "host": "IP-Adresse oder Hostname des Modbus-Gateways (z. B. Protoss PE11, USR, Waveshare).",
+          "port": "TCP-Port des Gateways (meist 502).",
+          "framer": "Modbus RTU over TCP für transparente Gateways (reine RTU-Frames, am häufigsten); Modbus TCP, wenn das Gateway auf Modbus TCP umsetzt. Antwortet der Zähler nicht, wird automatisch das andere Protokoll versucht."
+        }
+      },
+      "serial": {
+        "title": "Zähler an einem seriellen Adapter",
+        "data": {
+          "model": "Zählermodell",
+          "slave_id": "Modbus-Adresse",
+          "serial_port": "Serielle Schnittstelle",
+          "baudrate": "Baudrate",
+          "parity": "Parität"
+        },
+        "data_description": {
+          "model": "Derzeit wird nur der PRO380-Mod unterstützt.",
+          "slave_id": "Modbus-ID des Zählers (Werkseinstellung 1). Wird im Zählerdisplay angezeigt.",
+          "serial_port": "Einen erkannten Adapter wählen oder einen Pfad eingeben. Am besten /dev/serial/by-id/… – dieser Pfad ändert sich nach einem Neustart nicht.",
+          "baudrate": "Muss mit dem Zähler übereinstimmen (Werkseinstellung 9600).",
+          "parity": "Muss mit dem Zähler übereinstimmen (Werkseinstellung Gerade)."
+        }
+      },
+      "reconfigure": {
+        "title": "inepro-Zähler neu konfigurieren",
+        "description": "Wie ist der Zähler mit Home Assistant verbunden?",
+        "menu_options": {
+          "reconfigure_network": "Netzwerk — RS-485-zu-Ethernet/WLAN-Gateway",
+          "reconfigure_serial": "Seriell — USB/RS-485-Adapter an diesem Host"
+        }
+      },
+      "reconfigure_network": {
+        "title": "inepro-Zähler neu konfigurieren",
+        "data": {
+          "model": "Zählermodell",
+          "slave_id": "Modbus-Adresse",
+          "host": "Host",
+          "port": "Port",
+          "framer": "Protokoll"
+        },
+        "data_description": {
+          "model": "Derzeit wird nur der PRO380-Mod unterstützt.",
+          "slave_id": "Modbus-ID des Zählers (Werkseinstellung 1). Wird im Zählerdisplay angezeigt.",
+          "host": "IP-Adresse oder Hostname des Modbus-Gateways (z. B. Protoss PE11, USR, Waveshare).",
+          "port": "TCP-Port des Gateways (meist 502).",
+          "framer": "Modbus RTU over TCP für transparente Gateways (reine RTU-Frames, am häufigsten); Modbus TCP, wenn das Gateway auf Modbus TCP umsetzt. Antwortet der Zähler nicht, wird automatisch das andere Protokoll versucht."
+        }
+      },
+      "reconfigure_serial": {
+        "title": "inepro-Zähler neu konfigurieren",
+        "data": {
+          "model": "Zählermodell",
+          "slave_id": "Modbus-Adresse",
+          "serial_port": "Serielle Schnittstelle",
+          "baudrate": "Baudrate",
+          "parity": "Parität"
+        },
+        "data_description": {
+          "model": "Derzeit wird nur der PRO380-Mod unterstützt.",
+          "slave_id": "Modbus-ID des Zählers (Werkseinstellung 1). Wird im Zählerdisplay angezeigt.",
+          "serial_port": "Einen erkannten Adapter wählen oder einen Pfad eingeben. Am besten /dev/serial/by-id/… – dieser Pfad ändert sich nach einem Neustart nicht.",
+          "baudrate": "Muss mit dem Zähler übereinstimmen (Werkseinstellung 9600).",
+          "parity": "Muss mit dem Zähler übereinstimmen (Werkseinstellung Gerade)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Zähler kann nicht gelesen werden — IP-Adresse/Hostname, Port und Modbus-Adresse prüfen",
+      "cannot_connect_serial": "Zähler kann nicht gelesen werden — serielle Schnittstelle, Baudrate, Parität, Modbus-Adresse und A/B-Verdrahtung prüfen",
+      "unknown": "Unerwarteter Fehler — Home Assistant-Protokolle prüfen"
+    },
+    "abort": {
+      "already_configured": "Dieser Zähler ist bereits eingerichtet",
+      "reconfigure_successful": "Neukonfiguration erfolgreich",
+      "wrong_meter": "Unter dieser Adresse hat ein anderer Zähler geantwortet (Seriennummer geändert)"
+    }
+  },
+  "selector": {
+    "model": {
+      "options": {
+        "pro380": "PRO380-Mod"
+      }
+    },
+    "framer": {
+      "options": {
+        "rtu_over_tcp": "Modbus RTU over TCP (transparentes Gateway)",
+        "tcp": "Modbus TCP"
+      }
+    },
+    "parity": {
+      "options": {
+        "even": "Gerade",
+        "none": "Keine",
+        "odd": "Ungerade"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "reset_resettable_energy": {
+        "name": "Rücksetzbaren Energiezähler zurücksetzen"
+      }
+    },
+    "sensor": {
+      "active_power": {
+        "name": "Leistung"
+      },
+      "active_power_l1": {
+        "name": "Leistung L1"
+      },
+      "active_power_l2": {
+        "name": "Leistung L2"
+      },
+      "active_power_l3": {
+        "name": "Leistung L3"
+      },
+      "apparent_power": {
+        "name": "Scheinleistung"
+      },
+      "apparent_power_l1": {
+        "name": "Scheinleistung L1"
+      },
+      "apparent_power_l2": {
+        "name": "Scheinleistung L2"
+      },
+      "apparent_power_l3": {
+        "name": "Scheinleistung L3"
+      },
+      "baud_rate": {
+        "name": "Baudrate"
+      },
+      "current": {
+        "name": "Strom"
+      },
+      "current_l1": {
+        "name": "Strom L1"
+      },
+      "current_l2": {
+        "name": "Strom L2"
+      },
+      "current_l3": {
+        "name": "Strom L3"
+      },
+      "export_active_energy": {
+        "name": "Energie Einspeisung"
+      },
+      "export_active_energy_l1": {
+        "name": "Energie Einspeisung L1"
+      },
+      "export_active_energy_l2": {
+        "name": "Energie Einspeisung L2"
+      },
+      "export_active_energy_l3": {
+        "name": "Energie Einspeisung L3"
+      },
+      "export_active_energy_t1": {
+        "name": "Energie Einspeisung T1"
+      },
+      "export_active_energy_t2": {
+        "name": "Energie Einspeisung T2"
+      },
+      "export_reactive_energy": {
+        "name": "Blindenergie Einspeisung"
+      },
+      "export_reactive_energy_l1": {
+        "name": "Blindenergie Einspeisung L1"
+      },
+      "export_reactive_energy_l2": {
+        "name": "Blindenergie Einspeisung L2"
+      },
+      "export_reactive_energy_l3": {
+        "name": "Blindenergie Einspeisung L3"
+      },
+      "export_reactive_energy_t1": {
+        "name": "Blindenergie Einspeisung T1"
+      },
+      "export_reactive_energy_t2": {
+        "name": "Blindenergie Einspeisung T2"
+      },
+      "frequency": {
+        "name": "Frequenz"
+      },
+      "import_active_energy": {
+        "name": "Energie Bezug"
+      },
+      "import_active_energy_l1": {
+        "name": "Energie Bezug L1"
+      },
+      "import_active_energy_l2": {
+        "name": "Energie Bezug L2"
+      },
+      "import_active_energy_l3": {
+        "name": "Energie Bezug L3"
+      },
+      "import_active_energy_t1": {
+        "name": "Energie Bezug T1"
+      },
+      "import_active_energy_t2": {
+        "name": "Energie Bezug T2"
+      },
+      "import_reactive_energy": {
+        "name": "Blindenergie Bezug"
+      },
+      "import_reactive_energy_l1": {
+        "name": "Blindenergie Bezug L1"
+      },
+      "import_reactive_energy_l2": {
+        "name": "Blindenergie Bezug L2"
+      },
+      "import_reactive_energy_l3": {
+        "name": "Blindenergie Bezug L3"
+      },
+      "import_reactive_energy_t1": {
+        "name": "Blindenergie Bezug T1"
+      },
+      "import_reactive_energy_t2": {
+        "name": "Blindenergie Bezug T2"
+      },
+      "modbus_id": {
+        "name": "Modbus-Adresse"
+      },
+      "power_factor": {
+        "name": "Leistungsfaktor"
+      },
+      "power_factor_l1": {
+        "name": "Leistungsfaktor L1"
+      },
+      "power_factor_l2": {
+        "name": "Leistungsfaktor L2"
+      },
+      "power_factor_l3": {
+        "name": "Leistungsfaktor L3"
+      },
+      "reactive_power": {
+        "name": "Blindleistung"
+      },
+      "reactive_power_l1": {
+        "name": "Blindleistung L1"
+      },
+      "reactive_power_l2": {
+        "name": "Blindleistung L2"
+      },
+      "reactive_power_l3": {
+        "name": "Blindleistung L3"
+      },
+      "resettable_energy": {
+        "name": "Rücksetzbarer Energiezähler"
+      },
+      "tariff": {
+        "name": "Tarif",
+        "state": {
+          "t1": "T1 (Hochtarif)",
+          "t2": "T2 (Niedertarif)"
+        }
+      },
+      "total_active_energy": {
+        "name": "Gesamtenergie"
+      },
+      "total_active_energy_l1": {
+        "name": "Gesamtenergie L1"
+      },
+      "total_active_energy_l2": {
+        "name": "Gesamtenergie L2"
+      },
+      "total_active_energy_l3": {
+        "name": "Gesamtenergie L3"
+      },
+      "total_active_energy_t1": {
+        "name": "Gesamtenergie T1"
+      },
+      "total_active_energy_t2": {
+        "name": "Gesamtenergie T2"
+      },
+      "total_reactive_energy": {
+        "name": "Gesamte Blindenergie"
+      },
+      "total_reactive_energy_l1": {
+        "name": "Gesamte Blindenergie L1"
+      },
+      "total_reactive_energy_l2": {
+        "name": "Gesamte Blindenergie L2"
+      },
+      "total_reactive_energy_l3": {
+        "name": "Gesamte Blindenergie L3"
+      },
+      "total_reactive_energy_t1": {
+        "name": "Gesamte Blindenergie T1"
+      },
+      "total_reactive_energy_t2": {
+        "name": "Gesamte Blindenergie T2"
+      },
+      "voltage": {
+        "name": "Spannung"
+      },
+      "voltage_l1": {
+        "name": "Spannung L1"
+      },
+      "voltage_l2": {
+        "name": "Spannung L2"
+      },
+      "voltage_l3": {
+        "name": "Spannung L3"
+      }
+    }
+  },
+  "exceptions": {
+    "reset_failed": {
+      "message": "Zurücksetzen des Energiezählers fehlgeschlagen: {error}"
+    }
+  }
+}

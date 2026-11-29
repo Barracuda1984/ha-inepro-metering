@@ -7,9 +7,19 @@ from typing import Final
 DOMAIN: Final = "inepro_metering"
 MANUFACTURER: Final = "inepro Metering"
 
+CONF_BAUDRATE: Final = "baudrate"
+CONF_CONNECTION: Final = "connection"
 CONF_FRAMER: Final = "framer"
+CONF_HOST: Final = "host"  # same value as homeassistant.const.CONF_HOST
 CONF_MODEL: Final = "model"
+CONF_PARITY: Final = "parity"
+CONF_PORT: Final = "port"  # same value as homeassistant.const.CONF_PORT
+CONF_SERIAL_PORT: Final = "serial_port"
 CONF_SLAVE_ID: Final = "slave_id"
+
+# How Home Assistant reaches the meter
+CONNECTION_NETWORK: Final = "network"  # RS-485 → Ethernet/Wi-Fi gateway
+CONNECTION_SERIAL: Final = "serial"  # USB/RS-485 adapter on the HA host
 
 FRAMER_RTU_OVER_TCP: Final = "rtu_over_tcp"
 FRAMER_TCP: Final = "tcp"
@@ -18,11 +28,25 @@ FRAMERS: Final = [FRAMER_RTU_OVER_TCP, FRAMER_TCP]
 DEFAULT_PORT: Final = 502
 DEFAULT_SLAVE_ID: Final = 1
 DEFAULT_FRAMER: Final = FRAMER_RTU_OVER_TCP
+
+# Serial line — PRO380-Mod factory default is 9600 baud, 8E1. Baud rate and
+# parity can be changed on the meter; data and stop bits cannot.
+BAUDRATES: Final = [300, 600, 1200, 2400, 4800, 9600]
+PARITIES: Final = ["even", "none", "odd"]
+# pymodbus / pyserial parity letters
+PARITY_TO_SERIAL: Final[dict[str, str]] = {"even": "E", "none": "N", "odd": "O"}
+DEFAULT_BAUDRATE: Final = 9600
+DEFAULT_PARITY: Final = "even"
+SERIAL_BYTESIZE: Final = 8
+SERIAL_STOPBITS: Final = 1
 DEFAULT_SCAN_INTERVAL: Final = 10  # seconds
 DEFAULT_TIMEOUT: Final = 3  # seconds
 
 # Maximum number of registers in one FC03 request (Modbus limit is 125)
 MAX_READ_COUNT: Final = 100
+# Unused registers read along instead of starting a new request. Only for
+# skipped values inside the documented map, never to bridge separate ranges.
+MAX_READ_GAP: Final = 2
 
 # ---------------------------------------------------------------------------
 # Register value types
@@ -64,13 +88,12 @@ PRO380_INFO_REGISTERS: Final[tuple[Register, ...]] = (
 )
 
 PRO380_POLL_REGISTERS: Final[tuple[Register, ...]] = (
-    # Instantaneous values (0x5000 block)
-    Register("voltage", 0x5000),
+    # Instantaneous values (0x5000 block). 0x5000 (voltage) and 0x500A
+    # (current) are PRO1 only, so the PRO380 map leaves them out.
     Register("voltage_l1", 0x5002),
     Register("voltage_l2", 0x5004),
     Register("voltage_l3", 0x5006),
     Register("frequency", 0x5008),
-    Register("current", 0x500A),
     Register("current_l1", 0x500C),
     Register("current_l2", 0x500E),
     Register("current_l3", 0x5010),
@@ -128,10 +151,13 @@ PRO380_POLL_REGISTERS: Final[tuple[Register, ...]] = (
     Register("export_reactive_energy_l2", 0x6044),
     Register("export_reactive_energy_l3", 0x6046),
     Register("tariff", 0x6048, TYPE_UINT16),
+    Register("resettable_energy", 0x6049),  # "resettable day counter", kWh
 )
 
-# Register 0x6048: active tariff
-TARIFF_MAP: Final[dict[int, str]] = {1: "t1", 2: "t2"}
+# Register 0x6048: active tariff. 11/12 mean "T1/T2, not saved" (set by a
+# Modbus write that is not stored in the meter's memory).
+TARIFF_OPTIONS: Final = ["t1", "t2"]
+TARIFF_MAP: Final[dict[int, str]] = {1: "t1", 2: "t2", 11: "t1", 12: "t2"}
 
 
 @dataclass(frozen=True)
@@ -145,6 +171,8 @@ class MeterModel:
     poll_registers: tuple[Register, ...]
     # Register read in the config flow to verify the connection
     probe_register: int
+    # Float register zeroed by FC16 to reset the resettable energy counter
+    reset_register: int | None = None
 
 
 MODEL_PRO380: Final = MeterModel(
@@ -154,6 +182,7 @@ MODEL_PRO380: Final = MeterModel(
     info_registers=PRO380_INFO_REGISTERS,
     poll_registers=PRO380_POLL_REGISTERS,
     probe_register=0x4000,
+    reset_register=0x6049,
 )
 
 MODELS: Final[dict[str, MeterModel]] = {m.key: m for m in (MODEL_PRO380,)}

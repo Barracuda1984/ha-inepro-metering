@@ -1,0 +1,117 @@
+# inepro PRO380-Mod: ukázkový dashboard (česky)
+#
+# ID entit vznikají z názvu zařízení a názvů entit v jazyce, který měl Home
+# Assistant při přidání elektroměru. Tento soubor odpovídá serveru nastavenému
+# na češtinu. Nahraďte 12345678 sériovým číslem svého elektroměru
+# (Nastavení -> Zařízení -> PRO380-Mod ...). Pokud jste zařízení při přidání
+# přiřadili do místnosti, ID mohou začínat i jejím názvem, např.
+# sensor.obyvak_pro380_mod_...; ověřte v Nastavení -> Entity.
+#
+# Používá jen vestavěné karty. Vygenerováno skriptem scripts/dashboards.py.
+
+views:
+- title: Elektroměr
+  path: inepro_meter
+  icon: mdi:meter-electric
+  cards:
+  - type: vertical-stack
+    cards:
+    - type: gauge
+      name: Výkon
+      entity: sensor.pro380_mod_12345678_vykon
+      min: 0
+      max: 10000
+      needle: true
+      severity:
+        green: 0
+        yellow: 4000
+        red: 7000
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: sensor.pro380_mod_12345678_tarif
+      - type: tile
+        entity: sensor.pro380_mod_12345678_ucinik
+      - type: tile
+        entity: sensor.pro380_mod_12345678_frekvence
+      - type: tile
+        entity: sensor.pro380_mod_12345678_resetovatelny_citac_energie
+  - type: vertical-stack
+    title: Fáze
+    cards:
+    - type: grid
+      columns: 3
+      square: false
+      cards:
+      - type: tile
+        entity: sensor.pro380_mod_12345678_napeti_l1
+      - type: tile
+        entity: sensor.pro380_mod_12345678_napeti_l2
+      - type: tile
+        entity: sensor.pro380_mod_12345678_napeti_l3
+    - type: grid
+      columns: 3
+      square: false
+      cards:
+      - type: tile
+        entity: sensor.pro380_mod_12345678_proud_l1
+      - type: tile
+        entity: sensor.pro380_mod_12345678_proud_l2
+      - type: tile
+        entity: sensor.pro380_mod_12345678_proud_l3
+    - type: grid
+      columns: 3
+      square: false
+      cards:
+      - type: tile
+        entity: sensor.pro380_mod_12345678_vykon_l1
+      - type: tile
+        entity: sensor.pro380_mod_12345678_vykon_l2
+      - type: tile
+        entity: sensor.pro380_mod_12345678_vykon_l3
+  - type: history-graph
+    title: Výkon za posledních 24 hodin
+    hours_to_show: 24
+    entities:
+    - entity: sensor.pro380_mod_12345678_vykon
+    - entity: sensor.pro380_mod_12345678_vykon_l1
+    - entity: sensor.pro380_mod_12345678_vykon_l2
+    - entity: sensor.pro380_mod_12345678_vykon_l3
+  - type: history-graph
+    title: Tarif (HDO) za posledních 24 hodin
+    hours_to_show: 24
+    entities:
+    - entity: sensor.pro380_mod_12345678_tarif
+  - type: statistics-graph
+    title: Denní spotřeba podle tarifu
+    chart_type: bar
+    period: day
+    days_to_show: 14
+    stat_types:
+    - change
+    entities:
+    - entity: sensor.pro380_mod_12345678_energie_odber_t1
+    - entity: sensor.pro380_mod_12345678_energie_odber_t2
+  - type: entities
+    title: Stavy čítačů
+    show_header_toggle: false
+    entities:
+    - sensor.pro380_mod_12345678_energie_odber
+    - sensor.pro380_mod_12345678_energie_odber_t1
+    - sensor.pro380_mod_12345678_energie_odber_t2
+    - sensor.pro380_mod_12345678_energie_dodavka
+    - sensor.pro380_mod_12345678_resetovatelny_citac_energie
+    - type: button
+      entity: button.pro380_mod_12345678_vynulovat_resetovatelny_citac_energie
+      name: Vynulovat resetovatelný čítač energie
+      icon: mdi:counter
+      action_name: ↺
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.pro380_mod_12345678_vynulovat_resetovatelny_citac_energie
+        confirmation:
+          text: Vynulovat resetovatelný čítač energie? Fakturační čítače se nezmění.

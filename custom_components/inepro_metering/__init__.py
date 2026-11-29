@@ -6,7 +6,7 @@ from homeassistant.core import HomeAssistant
 
 from .coordinator import IneproConfigEntry, IneproCoordinator
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.BUTTON, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: IneproConfigEntry) -> bool:

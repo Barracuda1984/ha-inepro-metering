@@ -99,4 +99,4 @@ GitHub Actions runs the test suite plus **HACS** and **hassfest** validation on 
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [GNU GPL v3](LICENSE), the license of this project.
+By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE), the license of this project.

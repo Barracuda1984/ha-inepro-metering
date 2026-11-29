@@ -1,14 +1,20 @@
 {
   "domain": "inepro_metering",
   "name": "inepro Metering",
-  "codeowners": ["@Barracuda1984"],
+  "codeowners": [
+    "@Barracuda1984"
+  ],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/Barracuda1984/ha-inepro-metering#readme",
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/Barracuda1984/ha-inepro-metering/issues",
-  "loggers": ["pymodbus"],
-  "requirements": ["pymodbus>=3.10.0,<4"],
+  "loggers": [
+    "pymodbus"
+  ],
+  "requirements": [
+    "pymodbus>=3.10.0,<4"
+  ],
   "version": "0.1.0"
 }

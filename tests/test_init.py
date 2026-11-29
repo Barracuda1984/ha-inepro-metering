@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
+import pytest
 from pymodbus.exceptions import ModbusException
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -14,7 +15,7 @@ from custom_components.inepro_metering.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 
-from .conftest import SERIAL
+from .conftest import ENTRY_DATA, SERIAL, SERIAL_ENTRY_DATA
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -74,6 +75,33 @@ async def test_names_are_translated(
     assert hass.states.get("sensor.pro380_mod_21123456_energy_import_t1") is not None
 
 
+@pytest.mark.parametrize(("raw", "state"), [(1, "t1"), (2, "t2"), (11, "t1"), (12, "t2")])
+async def test_tariff_values(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_modbus_client: MagicMock,
+    raw: int,
+    state: str,
+) -> None:
+    """1/2 and the "not saved" variants 11/12 map to T1/T2."""
+    mock_modbus_client.registers[0x6048] = raw
+    await _setup(hass, config_entry)
+    assert hass.states.get("sensor.pro380_mod_21123456_tariff").state == state
+
+
+async def test_pro1_only_registers_not_created(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
+) -> None:
+    """Average voltage (0x5000) and total current (0x500A) exist only on PRO1."""
+    await _setup(hass, config_entry)
+    ids = hass.states.async_entity_ids("sensor")
+    assert "sensor.pro380_mod_21123456_voltage" not in ids
+    assert "sensor.pro380_mod_21123456_current" not in ids
+    assert hass.states.get("sensor.pro380_mod_21123456_voltage_l1").state == "230.1"
+    assert hass.states.get("sensor.pro380_mod_21123456_current_l1").state == "1.2"
+    assert hass.states.get("sensor.pro380_mod_21123456_resettable_energy_counter").state == "3.25"
+
+
 async def test_unknown_tariff(
     hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
 ) -> None:
@@ -124,3 +152,41 @@ async def test_unload(
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     assert config_entry.state is ConfigEntryState.NOT_LOADED
     assert not mock_modbus_client.connected
+
+
+async def test_setup_serial_entry(
+    hass: HomeAssistant, mock_modbus_client: MagicMock, mock_client_classes
+) -> None:
+    entry = MockConfigEntry(
+        domain="inepro_metering", data=SERIAL_ENTRY_DATA, unique_id=SERIAL
+    )
+    await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    tcp_cls, serial_cls = mock_client_classes
+    assert serial_cls.called and not tcp_cls.called
+    assert hass.states.get("sensor.pro380_mod_21123456_tariff").state == "t2"
+
+
+async def test_phase_power_in_watts(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_modbus_client: MagicMock
+) -> None:
+    """Per-phase power uses W like the total (not kW rounded to 0 decimals)."""
+    await _setup(hass, config_entry)
+    for entity_id, watts in (("power", 805), ("power_l1", 276), ("power_l3", 345)):
+        state = hass.states.get(f"sensor.pro380_mod_21123456_{entity_id}")
+        assert state.attributes["unit_of_measurement"] == "W"
+        assert float(state.state) == pytest.approx(watts)
+
+
+async def test_entry_from_first_version_without_connection_key(
+    hass: HomeAssistant, mock_modbus_client: MagicMock, mock_client_classes
+) -> None:
+    """Entries created by the first version have no "connection" key: network."""
+    data = {k: v for k, v in ENTRY_DATA.items() if k != "connection"}
+    entry = MockConfigEntry(
+        domain="inepro_metering", data=data, unique_id=SERIAL, title=f"PRO380-Mod {SERIAL}"
+    )
+    await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    tcp_cls, serial_cls = mock_client_classes
+    assert tcp_cls.called and not serial_cls.called

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Run a local Home Assistant on http://localhost:8123 with this integration.
+# The config lives in ./config (gitignored); custom_components/inepro_metering
+# is linked into it, so code changes only need an HA restart.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [ ! -x .venv-dev/bin/hass ]; then
+    echo "Run scripts/setup first." >&2
+    exit 1
+fi
+if ss -ltn 2>/dev/null | grep -q ':8123 '; then
+    echo "Port 8123 is already in use." >&2
+    exit 1
+fi
+
+mkdir -p config/custom_components
+ln -sfn ../../custom_components/inepro_metering config/custom_components/inepro_metering
+if [ ! -f config/configuration.yaml ]; then
+    cat > config/configuration.yaml <<'YAML'
+# Local dev instance for inepro Metering (created by scripts/develop)
+# General settings (language, location, units) are left to onboarding and
+# the UI: any homeassistant: keys here would lock them in Settings → General.
+default_config:
+
+logger:
+  default: warning
+  logs:
+    custom_components.inepro_metering: debug
+    pymodbus: info
+YAML
+fi
+
+echo "Home Assistant: http://localhost:8123"
+echo "Simulated meter: scripts/simulator.py (in another terminal), then add"
+echo "the integration with Network, host 127.0.0.1, port 5020."
+exec .venv-dev/bin/hass --config "${PWD}/config" --debug

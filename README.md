@@ -129,6 +129,28 @@ The resettable counter is called "resettable day counter" in the register list, 
 
 Under **Grid consumption**, add **Energy import T1** and **Energy import T2**. Each tariff can then have its own price. Add **Energy export** under **Return to grid** if you have production behind the meter.
 
+## Dashboard
+
+Example dashboards are in [`homeassistant/`](homeassistant/) in English, Czech and Dutch. They use only built-in cards:
+
+- **Now:** a power gauge, the active tariff, power factor, frequency and the resettable counter.
+- **Phases:** voltage, current and power for L1, L2 and L3.
+- **History:** power of the last 24 hours (total and per phase) and the tariff timeline, which shows when the ripple-control (HDO) signal switched.
+- **Daily consumption** split into T1 and T2 for the last 14 days.
+- **Meter readings** with a reset button for the resettable counter (asks for confirmation).
+
+### Installation
+
+1. In the dashboard file, replace `12345678` with your meter's serial number (**Settings → Devices → PRO380-Mod …**).
+2. **Settings → Dashboards → Add dashboard → New dashboard from scratch**, give it a name and open it.
+3. ✏️ **Edit dashboard** → ⋮ → **Raw configuration editor**, replace everything with the file's content and **Save**.
+
+To add it to an existing dashboard instead, append the view (the item starting with `- title:`) to that dashboard's `views:` list.
+
+### Entity IDs
+
+Home Assistant builds entity IDs from the device name and the entity names in the **server language at the time the meter was added**. Pick the file that matches that language. If you assigned the device to an area while adding it, the IDs may also start with the area, e.g. `sensor.living_room_pro380_mod_…`. Check **Settings → Entities** when a card shows "Entity not available".
+
 ## Diagnostics
 
 Device page → ⋮ → **Download diagnostics**. The download contains the meter info block and the last polled values. The host and serial number are redacted.

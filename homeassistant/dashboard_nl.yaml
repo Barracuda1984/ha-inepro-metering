@@ -1,0 +1,118 @@
+# inepro PRO380-Mod: voorbeelddashboard (Nederlands)
+#
+# Entiteit-ID's worden gevormd uit de apparaatnaam en de entiteitnamen in de
+# taal die Home Assistant had toen de meter werd toegevoegd. Dit bestand past
+# bij een server die op Nederlands staat. Vervang 12345678 door het
+# serienummer van uw meter (Instellingen -> Apparaten -> PRO380-Mod ...). Als u
+# het apparaat bij het toevoegen aan een ruimte hebt toegewezen, kunnen de
+# ID's ook met de naam van die ruimte beginnen, bijv.
+# sensor.woonkamer_pro380_mod_...; controleer Instellingen -> Entiteiten.
+#
+# Alleen ingebouwde kaarten. Gegenereerd door scripts/dashboards.py.
+
+views:
+- title: Elektriciteitsmeter
+  path: inepro_meter
+  icon: mdi:meter-electric
+  cards:
+  - type: vertical-stack
+    cards:
+    - type: gauge
+      name: Vermogen
+      entity: sensor.pro380_mod_12345678_vermogen
+      min: 0
+      max: 10000
+      needle: true
+      severity:
+        green: 0
+        yellow: 4000
+        red: 7000
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: sensor.pro380_mod_12345678_tarief
+      - type: tile
+        entity: sensor.pro380_mod_12345678_arbeidsfactor
+      - type: tile
+        entity: sensor.pro380_mod_12345678_frequentie
+      - type: tile
+        entity: sensor.pro380_mod_12345678_resetbare_energieteller
+  - type: vertical-stack
+    title: Fasen
+    cards:
+    - type: grid
+      columns: 3
+      square: false
+      cards:
+      - type: tile
+        entity: sensor.pro380_mod_12345678_spanning_l1
+      - type: tile
+        entity: sensor.pro380_mod_12345678_spanning_l2
+      - type: tile
+        entity: sensor.pro380_mod_12345678_spanning_l3
+    - type: grid
+      columns: 3
+      square: false
+      cards:
+      - type: tile
+        entity: sensor.pro380_mod_12345678_stroom_l1
+      - type: tile
+        entity: sensor.pro380_mod_12345678_stroom_l2
+      - type: tile
+        entity: sensor.pro380_mod_12345678_stroom_l3
+    - type: grid
+      columns: 3
+      square: false
+      cards:
+      - type: tile
+        entity: sensor.pro380_mod_12345678_vermogen_l1
+      - type: tile
+        entity: sensor.pro380_mod_12345678_vermogen_l2
+      - type: tile
+        entity: sensor.pro380_mod_12345678_vermogen_l3
+  - type: history-graph
+    title: Vermogen, laatste 24 uur
+    hours_to_show: 24
+    entities:
+    - entity: sensor.pro380_mod_12345678_vermogen
+    - entity: sensor.pro380_mod_12345678_vermogen_l1
+    - entity: sensor.pro380_mod_12345678_vermogen_l2
+    - entity: sensor.pro380_mod_12345678_vermogen_l3
+  - type: history-graph
+    title: Tarief, laatste 24 uur
+    hours_to_show: 24
+    entities:
+    - entity: sensor.pro380_mod_12345678_tarief
+  - type: statistics-graph
+    title: Dagelijks verbruik per tarief
+    chart_type: bar
+    period: day
+    days_to_show: 14
+    stat_types:
+    - change
+    entities:
+    - entity: sensor.pro380_mod_12345678_energie_afname_t1
+    - entity: sensor.pro380_mod_12345678_energie_afname_t2
+  - type: entities
+    title: Meterstanden
+    show_header_toggle: false
+    entities:
+    - sensor.pro380_mod_12345678_energie_afname
+    - sensor.pro380_mod_12345678_energie_afname_t1
+    - sensor.pro380_mod_12345678_energie_afname_t2
+    - sensor.pro380_mod_12345678_energie_teruglevering
+    - sensor.pro380_mod_12345678_resetbare_energieteller
+    - type: button
+      entity: button.pro380_mod_12345678_resetbare_energieteller_resetten
+      name: Resetbare energieteller resetten
+      icon: mdi:counter
+      action_name: ↺
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.pro380_mod_12345678_resetbare_energieteller_resetten
+        confirmation:
+          text: De resetbare energieteller op 0 zetten? De factureringstellers blijven ongewijzigd.

@@ -63,7 +63,8 @@ PRO380-Mod ──RS-485 (A/B)── USB adapter (FTDI, CH340, Waveshare…) ─�
 ### For both options
 
 - **Bus sharing:** only one Modbus master may poll the meter at a time. Stop any old scripts or Node-RED flows reading the same meter.
-- **Wiring:** A to A, B to B. On longer runs, terminate the bus with 120 Ω at both ends.
+- **Wiring:** A to A, B to B, on the meter's Modbus terminals **22/23**.
+- **Termination resistor:** put a **120 Ω (0.25 W)** resistor across terminals 22 and 23 on the meter side. The inepro manual asks for it (appendix "PRO380-Mod", section A3.1), and the tested installation has it. On a longer bus, also terminate the other end (many gateways and USB adapters have a jumper or DIP switch for this).
 
 ## Installation
 

@@ -15,7 +15,7 @@ from custom_components.inepro_metering.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 
-from .conftest import SERIAL, SERIAL_ENTRY_DATA
+from .conftest import ENTRY_DATA, SERIAL, SERIAL_ENTRY_DATA
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -176,3 +176,17 @@ async def test_phase_power_in_watts(
         state = hass.states.get(f"sensor.pro380_mod_21123456_{entity_id}")
         assert state.attributes["unit_of_measurement"] == "W"
         assert float(state.state) == pytest.approx(watts)
+
+
+async def test_entry_from_first_version_without_connection_key(
+    hass: HomeAssistant, mock_modbus_client: MagicMock, mock_client_classes
+) -> None:
+    """Entries created by the first version have no "connection" key: network."""
+    data = {k: v for k, v in ENTRY_DATA.items() if k != "connection"}
+    entry = MockConfigEntry(
+        domain="inepro_metering", data=data, unique_id=SERIAL, title=f"PRO380-Mod {SERIAL}"
+    )
+    await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    tcp_cls, serial_cls = mock_client_classes
+    assert tcp_cls.called and not serial_cls.called

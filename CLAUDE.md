@@ -60,6 +60,8 @@ python3 -m venv .venv
 .venv/bin/pytest --cov
 ```
 
+Run hassfest locally before pushing (CI runs it too): `docker run --rm -v "$PWD":/github/workspace ghcr.io/home-assistant/hassfest`. It rejects requirements that HA core already ships (e.g. `pyserial`) and translation keys that are not lowercase, which is why the parity options are `even`/`none`/`odd` and `meter.py` maps them to pyserial's letters.
+
 Dev instance: `scripts/setup` creates `.venv-dev` (HA ≥ 2026.3 on the system Python 3.14, separate from the test `.venv`), `scripts/develop` runs HA on :8123 with `config/` (gitignored) and the integration symlinked into it, `scripts/simulator.py` serves a fake PRO380 on 127.0.0.1:5020 using the pymodbus `SimDevice` API (the old datastore classes are deprecated in 3.16). HA serves the integration's own `brand/` images through `/api/brands/integration/inepro_metering/…`.
 
 `tests/conftest.py` patches both `meter.AsyncModbusTcpClient` and `meter.AsyncModbusSerialClient` (`mock_client_classes`) with one fake meter that answers by register address (`DEFAULT_REGISTERS`, floats via `float_words()`). Unknown addresses read 0.

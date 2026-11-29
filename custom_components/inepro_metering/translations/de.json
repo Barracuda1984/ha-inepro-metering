@@ -111,9 +111,9 @@
     },
     "parity": {
       "options": {
-        "E": "Gerade",
-        "N": "Keine",
-        "O": "Ungerade"
+        "even": "Gerade",
+        "none": "Keine",
+        "odd": "Ungerade"
       }
     }
   },

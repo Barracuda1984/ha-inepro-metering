@@ -111,9 +111,9 @@
     },
     "parity": {
       "options": {
-        "E": "Paire",
-        "N": "Aucune",
-        "O": "Impaire"
+        "even": "Paire",
+        "none": "Aucune",
+        "odd": "Impaire"
       }
     }
   },

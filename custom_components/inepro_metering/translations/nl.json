@@ -111,9 +111,9 @@
     },
     "parity": {
       "options": {
-        "E": "Even",
-        "N": "Geen",
-        "O": "Oneven"
+        "even": "Even",
+        "none": "Geen",
+        "odd": "Oneven"
       }
     }
   },

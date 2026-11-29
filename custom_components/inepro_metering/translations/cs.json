@@ -111,9 +111,9 @@
     },
     "parity": {
       "options": {
-        "E": "Sudá (Even)",
-        "N": "Žádná (None)",
-        "O": "Lichá (Odd)"
+        "even": "Sudá (Even)",
+        "none": "Žádná (None)",
+        "odd": "Lichá (Odd)"
       }
     }
   },

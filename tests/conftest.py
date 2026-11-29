@@ -40,7 +40,7 @@ SERIAL_ENTRY_DATA: dict[str, Any] = {
     CONF_SLAVE_ID: 1,
     CONF_SERIAL_PORT: "/dev/ttyUSB0",
     CONF_BAUDRATE: 9600,
-    CONF_PARITY: "E",
+    CONF_PARITY: "even",
 }
 
 

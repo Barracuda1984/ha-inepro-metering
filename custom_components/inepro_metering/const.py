@@ -32,9 +32,11 @@ DEFAULT_FRAMER: Final = FRAMER_RTU_OVER_TCP
 # Serial line — PRO380-Mod factory default is 9600 baud, 8E1. Baud rate and
 # parity can be changed on the meter; data and stop bits cannot.
 BAUDRATES: Final = [300, 600, 1200, 2400, 4800, 9600]
-PARITIES: Final = ["E", "N", "O"]
+PARITIES: Final = ["even", "none", "odd"]
+# pymodbus / pyserial parity letters
+PARITY_TO_SERIAL: Final[dict[str, str]] = {"even": "E", "none": "N", "odd": "O"}
 DEFAULT_BAUDRATE: Final = 9600
-DEFAULT_PARITY: Final = "E"
+DEFAULT_PARITY: Final = "even"
 SERIAL_BYTESIZE: Final = 8
 SERIAL_STOPBITS: Final = 1
 DEFAULT_SCAN_INTERVAL: Final = 10  # seconds

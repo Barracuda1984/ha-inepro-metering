@@ -42,7 +42,7 @@ The official map confirms all addresses, types and units, including T1/T2, per-p
 
 Verified on the real meter (2026-11-28, Modbus TCP via PE11): serial `0x4000` = last 8 digits of the 12-digit label, SW 2.18 / protocol 3.2 / HW 1.32, 0x500A reads 0 (PRO1 only), T1 + T2 = total and L1 + L2 + L3 = total, voltages come as whole volts, 0x6049 ≈ lifetime total (never reset), tariff reads 1.
 
-**Still to verify on the real meter:** that the tariff sensor switches to T2 with the HDO input.
+Tariff verified on 2026-11-29: the HDO switch at 13:10 showed up as T2 → T1 at 13:10:16 (next poll), together with the meter's Tariff LED; from then on the T1 import counter grew and T2 stood still. T1 = high tariff, T2 = low tariff on the developer's installation, so the "T1 (high)" / "T2 (low)" labels fit.
 
 ## Example dashboards
 

@@ -1,6 +1,9 @@
 {
   "domain": "inepro_metering",
   "name": "inepro Metering",
+  "categories": [
+    "energy.meters_monitoring"
+  ],
   "codeowners": [
     "@Barracuda1984"
   ],

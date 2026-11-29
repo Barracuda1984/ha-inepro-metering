@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0] — 2026-11-29
+
+First release, tested on a PRO380-Mod (SW 2.18) behind a Protoss PE11 gateway (Modbus TCP).
+
+> **Installed the snapshot from `master` before this release?** The average voltage and total current sensors are gone (those registers exist only on the PRO1); remove them under **Settings → Entities**. Per-phase power keeps the unit it was created with (kW); switch it to W in the entity settings if you like.
+
 ### Added
 - Initial integration for the inepro **PRO380-Mod** over Modbus RTU over TCP, Modbus TCP, or Modbus RTU on a serial port (USB/RS-485 adapter).
 - Config flow: choose network or serial connection; lists serial adapters (preferring `/dev/serial/by-id`); connection test and serial-number based unique ID; reconfigure flow, including switching between network and serial.

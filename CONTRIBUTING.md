@@ -49,6 +49,23 @@ git commit -s -m "fix: describe the change"
 
 This adds a `Signed-off-by: Your Name <you@example.com>` line to the commit message.
 
+### Using AI tools
+
+**AI assistants (Claude, Copilot, ChatGPT and others) are welcome.** Use them as much as you like, under three conditions:
+
+1. **You must understand every line you send.** The author of a commit or a pull request is responsible for it, not the tool that helped write it. You should be able to explain your change and answer questions about it during the review.
+2. **You must test it.** Run the tests, and if you can, try the change against your meter. Claims about register addresses, data types or units need a source (the meter's register list) or a reading from a real meter behind them, not an AI's guess.
+3. **Disclose AI help.** Every commit written with substantial AI help must say so with a trailer naming the tool, next to your sign-off, for example:
+
+   ```text
+   Signed-off-by: Jane Doe <jane@example.com>
+   Co-Authored-By: Claude <noreply@anthropic.com>
+   ```
+
+   Mention the tool in the pull request description too. Small help such as autocomplete of a single line does not need a trailer.
+
+Pull requests that look generated and untested, or hide AI use, may be closed without a full review. This is not about the tool: it is about knowing who wrote what and who takes responsibility for it. Your `Signed-off-by` stays your own: an AI cannot certify the DCO.
+
 ### Commit messages
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) prefixes, as in the existing history: `feat:`, `fix:`, `docs:`, `chore:`, `ci:`, `test:`, `refactor:`.
@@ -95,7 +112,7 @@ The register map lives in `custom_components/inepro_metering/const.py`. When add
 pytest                 # unit tests
 ```
 
-GitHub Actions runs the test suite plus **HACS** and **hassfest** validation on every pull request.
+GitHub Actions runs the test suite plus **HACS** and **hassfest** validation on every pull request; the tests fail if coverage drops below 95 %.
 
 ## License
 

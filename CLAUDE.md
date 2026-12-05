@@ -73,4 +73,4 @@ The conventions are the same as in ha-brink-flair:
 - Default branch `master`.
 - User-facing changes go to `[Unreleased]` in `CHANGELOG.md`.
 - `manifest.json` keys: `domain`, `name`, then alphabetical.
-- CI (`.github/workflows/validate.yml`) runs HACS (brands check satisfied by `brand/`), hassfest and pytest.
+- CI (`.github/workflows/validate.yml`) runs HACS (brands check satisfied by `brand/`), hassfest and pytest (fails below 95 % coverage). Dependabot (`.github/dependabot.yml`) bumps the GitHub Actions weekly in one grouped PR.

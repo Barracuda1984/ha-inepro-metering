@@ -112,7 +112,7 @@ The register map lives in `custom_components/inepro_metering/const.py`. When add
 pytest                 # unit tests
 ```
 
-GitHub Actions runs the test suite plus **HACS** and **hassfest** validation on every pull request.
+GitHub Actions runs the test suite plus **HACS** and **hassfest** validation on every pull request; the tests fail if coverage drops below 95 %.
 
 ## License
 

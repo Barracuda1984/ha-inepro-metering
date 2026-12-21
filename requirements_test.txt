@@ -4,3 +4,6 @@ pytest-asyncio>=0.23
 pytest-homeassistant-custom-component>=0.13
 pytest-cov>=5.0
 pyserial>=3.5
+# pytest-homeassistant-custom-component patches habluetooth.util.recover_adapter,
+# which habluetooth 10 removed; HA core itself pins 7.x.
+habluetooth<10

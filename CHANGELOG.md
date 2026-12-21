@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-21
+
+First stable release. Three weeks in production on a PRO380-Mod (SW 2.18) behind a Protoss PE11 gateway (Modbus TCP): daily ripple-control (HDO) tariff switching, Home Assistant updates and restarts in both tariffs, a gateway outage and the reconfigure flow, with T1/T2 matching the meter display.
+
+> **Entity IDs and unique IDs are stable from this release on.** They will not be renamed; anything that has to change will be announced here first.
+
+### Changed
+- README: the PRO380-Mod is listed as working over Modbus TCP; the serial connection is marked as not tested on a real meter yet.
+- Manifest: the integration is listed in the energy meter category.
+
 ## [0.1.0] — 2026-11-29
 
 First release, tested on a PRO380-Mod (SW 2.18) behind a Protoss PE11 gateway (Modbus TCP).

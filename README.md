@@ -19,13 +19,13 @@ Read your **inepro Metering** Modbus energy meter in Home Assistant, either thro
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Barracuda1984&repository=ha-inepro-metering&category=integration)
 
 > [!NOTE]
-> Early version (0.x). It runs on a real PRO380-Mod behind a Protoss PE11 gateway (Modbus TCP) since November 2026; the serial connection is not tested on a real meter yet. Please compare the values with the meter display and [report](https://github.com/Barracuda1984/ha-inepro-metering/issues/new?template=meter_report.yml) any differences.
+> Runs on a real PRO380-Mod behind a Protoss PE11 gateway (Modbus TCP) since November 2026. The serial connection is not tested on a real meter yet. Please compare the values with the meter display and [report](https://github.com/Barracuda1984/ha-inepro-metering/issues/new?template=meter_report.yml) any differences.
 
 ## Compatibility
 
 | Meter | Status | Reported by |
 |-------|--------|-------------|
-| PRO380-Mod | 🚧 In testing: works over Modbus TCP (PE11), serial untested | [@Barracuda1984](https://github.com/Barracuda1984) |
+| PRO380-Mod | ✅ Works over Modbus TCP (PE11); serial untested | [@Barracuda1984](https://github.com/Barracuda1984) |
 | PRO380-S-Mod / PRO380-CT-Mod | ❓ Untested (same register map expected) | — |
 | PRO1-Mod, PRO2-Mod, PRO75-Mod | 🔜 Planned: need register map and a tester | — |
 
